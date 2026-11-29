@@ -1,9 +1,10 @@
-from random import randint
+from random import randint, choice
 from pygame.time import get_ticks
 
 from objects import (
     Camera,
 
+    Object,
     Obstacle,
     Forest,
     Ground,
@@ -47,15 +48,14 @@ class ForestGenerator(BiomeGenerator):
         Allosaurus: 10,
     }
 
-    NPC_INTERVAL: tuple[int, int] = 15, 20
+    NPC_INTERVAL: dict[type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus], tuple[int, int]] = {
+        Velociraptor: (10, 15),
+        Austroraptor: (10, 15),
+        Pterodactyl: (10, 15),
+        Allosaurus: (10, 15),
+    }
 
-    NPC: tuple[type[Dinosaur], ...] = (
-        Velociraptor,
-        Austroraptor,
-        Pterodactyl,
-        Allosaurus,
-        # ... More will be added as implemented
-    )
+    NPC: tuple[type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus], ...] = tuple(NPC_RATE.keys())
 
     OBSTACLE_RATE: dict[Obstacle.Type, int] = {
         Obstacle.Type.TREE: 25,
@@ -73,6 +73,8 @@ class ForestGenerator(BiomeGenerator):
 
     TRICERATOPS_INTERVAL: tuple[float, float] = 3500, 5000
 
+    OBJECTS: tuple[type[Object], ...] = tuple()
+
 
     def __init__(self, total_tiles: int) -> None:
         super().__init__(total_tiles)
@@ -83,7 +85,27 @@ class ForestGenerator(BiomeGenerator):
 
     def npc(self):
         """Creates NPCs within vicinity"""
-        super().npc()
+        npc_class: type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus] = choice(self.NPC)
+        interval = randint(*self.NPC_INTERVAL[npc_class]) * self.ground.BLOCK_W
+        rate = self.NPC_RATE[npc_class]
+
+        if rate > 0:
+            create = self.camera.right - self.last_npc_pos[0] >= interval and randint(0, 100) <= rate
+        else:
+            create = False
+
+        if create:
+            new_npc = npc_class(
+                pos=(
+                    self.camera.right + 1,
+                    Pterodactyl.MAX_ALTITUDE if npc_class is Pterodactyl else self.ground.touch_level - npc_class.SIZE[1],
+                )
+            )
+
+            self.last_npc_pos = new_npc.pos
+            obj_container.queue_add(new_npc)
+
+
         self.triceratops()
 
 

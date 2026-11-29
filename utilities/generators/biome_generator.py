@@ -9,7 +9,7 @@ from objects import (
     Obstacle,
     Dinosaur,
     Velociraptor,
-    Austroraptor, Pterodactyl, Direction
+    Austroraptor, Pterodactyl, Direction, Tumbleweed
 )
 
 
@@ -60,9 +60,9 @@ class BiomeGenerator:
     SKY_CENTER_LINE: float = core.video.get_screen_rect().height/4
     CLOUD_RATE: int = 85
 
-    NPC_RATE: dict[type[Dinosaur], int] = {}
-    NPC_INTERVAL: tuple[int, int] = 8, 10
-    NPC: tuple[type[Dinosaur], ... ] = ()
+    NPC_RATE: dict[type[Object], int] = {}
+    NPC_INTERVAL: dict[type[Object], tuple[int ,int]] = {}
+    NPC: tuple[type[Object], ... ] = ()
 
     OBSTACLE_RATE: dict[Obstacle.Type, int] = {}
     OBSTACLE_INTERVAL: tuple[int, int] = 10, 15
@@ -70,6 +70,7 @@ class BiomeGenerator:
 
     OBJECT_RATE: dict[type[Object], int] = {}
     OBJECT_INTERVAL: dict[type[Object], tuple[int, int]] = {}
+    OBJECTS: tuple[type[Object], ...] = tuple()
 
     def __init__(self, total_tiles: int) -> None:
         self.camera: Camera = obj_container.get_camera()
@@ -165,36 +166,42 @@ class BiomeGenerator:
             self.last_obstacle_pos = draw_x, self.last_obstacle_pos[1]
 
     def objects(self):
-        """Creates obstacles with more complex logic within vicinity"""
-        pass
+        if len(self.OBJECTS) < 1:
+            return
+
+        obj_class: type[Object] = choice(self.OBJECTS)
+        interval = randint(*self.OBJECT_INTERVAL[obj_class]) * self.ground.BLOCK_W
+        rate = self.OBJECT_RATE[obj_class]
+
+        if rate > 0:
+            create = self.camera.right - self.last_object_pos[0] >= interval and randint(0, 100) <= rate
+        else:
+            create = False
+
+        if not create:
+            return
+
+        new_object = obj_class(pos=(self.camera.right + 1, 0))
+        self.put_on_ground(new_object)
+        self.last_object_pos = new_object.pos
+        obj_container.queue_add(new_object)
 
     def npc(self):
         """Creates NPCs within vicinity"""
         if len(self.NPC) < 1:
             return
 
-        end: float = self.camera.right
-        draw_x: float = max(self.last_npc_pos[0], self.camera.left)
+        npc_class: type[Object] = choice(self.NPC)
+        interval = randint(*self.NPC_INTERVAL[npc_class]) * self.ground.BLOCK_W
+        rate = self.NPC_RATE[npc_class]
 
-        while draw_x < end:
-            multiplier: int = 1
+        if rate > 0:
+            create = self.camera.right - self.last_npc_pos[0] >= interval and randint(0, 100) <= rate
+        else:
+            create = False
 
-            npc_class: type[Dinosaur] = choice(self.NPC)
-
-            if randint(0, 100) <= self.NPC_RATE[npc_class]:
-                new_npc: Dinosaur = npc_class((draw_x, 0))
-
-                if isinstance(new_npc, Pterodactyl):
-                    new_npc.rect.center_y = self.SKY_CENTER_LINE + randint(int(-new_npc.height), int(new_npc.height))
-                    new_npc.direction = choice((Direction.LEFT, Direction.RIGHT))
-                else:
-                    new_npc.rect.bottom = self.ground.touch_level
-
-                obj_container.queue_add(new_npc)
-
-                self.last_npc_pos = new_npc.pos
-
-                multiplier = randint(*self.NPC_INTERVAL)
-
-            draw_x += multiplier * Ground.BLOCK_W
-            self.last_npc_pos = draw_x, self.last_npc_pos[1]
+        if create:
+            new_npc = npc_class(pos=(self.camera.right + 1, 0))
+            self.put_on_ground(new_npc)
+            self.last_npc_pos = new_npc.pos
+            obj_container.queue_add(new_npc)

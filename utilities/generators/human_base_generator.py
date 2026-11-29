@@ -155,7 +155,7 @@ class HumanBaseGenerator(BiomeGenerator):
         obj_container.queue_add(new_object)
 
     def npc(self):
-        npc_class: type[Scientist] = choice(self.NPC)
+        npc_class: type[Scientist|Soldier|Jeep] = choice(self.NPC)
         interval = randint(*self.NPC_INTERVAL[npc_class]) * self.ground.BLOCK_W
         rate = self.NPC_RATE[npc_class]
 

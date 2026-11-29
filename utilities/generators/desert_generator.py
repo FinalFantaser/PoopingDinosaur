@@ -7,71 +7,63 @@ from objects import (
     Obstacle,
     Mountains,
     CaveBones,
+    Tumbleweed,
 
     Austroraptor,
+    Velociraptor,
 )
 from data_containers import objects as obj_container
 from .biome_generator import BiomeGenerator
 
 
 class DesertGenerator(BiomeGenerator):
-    """
-    A specific generator for desert biomes.
-
-    Obstacles:
-        - Cacti
-        - Rocks
-        - Tumbleweed
-        - Tornadoes
-
-    Dinosaurs:
-        - Austroraptors
-
-    """
-
     BACKGROUND_2_INTERVAL: tuple[int, int] = 30, 45
 
-    NPC_RATE: dict[str, int] = {
-        Austroraptor.__name__: 45,
+    NPC_RATE: dict[type[Austroraptor|Velociraptor], int] = {
+        Austroraptor: 45,
+        Velociraptor: 45,
     }
 
-    NPC_INTERVAL: dict[str, tuple[int, int]] = {
-        Austroraptor.__name__: (8, 10),
+    NPC_INTERVAL: dict[type[Austroraptor|Velociraptor], tuple[int, int]] = {
+        Austroraptor: (8, 10),
+        Velociraptor: (8, 10),
     }
+
+    NPC: dict[type[Austroraptor|Velociraptor], ...] = tuple(NPC_RATE.keys())
 
     OBSTACLE_RATE: dict[Obstacle.Type, int] = {
         Obstacle.Type.CACTUS: 60,
+        Obstacle.Type.STONE: 25,
+        Obstacle.Type.THORNS: 40,
     }
 
     OBSTACLE_INTERVAL: dict[Obstacle.Type, tuple[int, int]] = {
         Obstacle.Type.CACTUS: (1, 10),
+        Obstacle.Type.STONE: (10, 25),
+        Obstacle.Type.THORNS: (10, 25),
     }
 
-    DINOSAURS: tuple[type[Austroraptor], ...] = (
-        getattr(objects, Austroraptor.__name__),
+    OBSTACLES: tuple[Obstacle.Type, ...] = (
+        Obstacle.Type.CACTUS,
+        Obstacle.Type.STONE,
+        Obstacle.Type.THORNS,
     )
 
-    OBSTACLES: tuple[Obstacle.Type, ... ] = Obstacle.Type.CACTUS,
+    OBJECT_RATE: dict[type[Tumbleweed], int] = {
+        Tumbleweed: 25,
+    }
+
+    OBJECT_INTERVAL: dict[type[Tumbleweed], tuple[int, int]] = {
+        Tumbleweed: (15, 25),
+    }
+
+    OBJECTS: tuple[type[Tumbleweed], ...] = tuple(OBJECT_RATE.keys())
 
     def __init__(self, total_tiles: int) -> None:
         super().__init__(total_tiles)
 
         self.mountains: Mountains = Mountains(ceil(total_tiles * Ground.BLOCK_W /Mountains.BLOCK_W))
         obj_container.add(self.mountains)
-
-    def npc(self) -> None:
-        edge: float = self.camera.right + Austroraptor.SIZE[0]
-        draw_x: float = max(self.last_npc_pos[0], self.camera.left - Austroraptor.SIZE[0])
-
-        while draw_x < edge:
-            dino_class: type[Austroraptor] = choice(self.DINOSAURS)
-
-            if randint(1, 100) <= self.NPC_RATE[dino_class.__name__]:
-                new_dinosaur = dino_class((draw_x, self.ground.touch_level - dino_class.SIZE[1]))
-                obj_container.queue_add(new_dinosaur)
-
-            draw_x += Ground.BLOCK_W * randint(*self.NPC_INTERVAL[dino_class.__name__])
-            self.last_npc_pos = draw_x, self.ground.touch_level
 
     def foreground_2(self) -> None:
         parallax_camera = obj_container.get_camera().rect.with_parallax(CaveBones.PARALLAX_FACTOR)
