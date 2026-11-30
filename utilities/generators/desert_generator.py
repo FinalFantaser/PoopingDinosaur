@@ -8,6 +8,7 @@ from objects import (
     Mountains,
     CaveBones,
     Tumbleweed,
+    Tornado,
 
     Austroraptor,
     Velociraptor,
@@ -49,15 +50,17 @@ class DesertGenerator(BiomeGenerator):
         Obstacle.Type.THORNS,
     )
 
-    OBJECT_RATE: dict[type[Tumbleweed], int] = {
+    OBJECT_RATE: dict[type[Tumbleweed|Tornado], int] = {
         Tumbleweed: 25,
+        Tornado: 15,
     }
 
-    OBJECT_INTERVAL: dict[type[Tumbleweed], tuple[int, int]] = {
+    OBJECT_INTERVAL: dict[type[Tumbleweed|Tornado], tuple[int, int]] = {
         Tumbleweed: (15, 25),
+        Tornado: (20, 30)
     }
 
-    OBJECTS: tuple[type[Tumbleweed], ...] = tuple(OBJECT_RATE.keys())
+    OBJECTS: tuple[type[Tumbleweed|Tornado ], ...] = tuple(OBJECT_RATE.keys())
 
     def __init__(self, total_tiles: int) -> None:
         super().__init__(total_tiles)

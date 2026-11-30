@@ -48,6 +48,8 @@ from .gui.pause_menu_handler import PauseMenuHandler
 
 # CLASSES MADE WITH multitool.py
 from .tumbleweed_handler import TumbleweedHandler
+from .tornado_handler import TornadoHandler
+from .stegosaurus_handler import StegosaurusHandler
 # <The next generated class will be here>
 
 object_handlers: dict[str, type[ObjectHandler]] = {
