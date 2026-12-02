@@ -1,5 +1,5 @@
 from pygame.time import get_ticks
-from objects import Rect, Layer, Direction, Object, Ground, Camera, Volcano
+from objects import Volcano, Lava
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
 
@@ -15,7 +15,12 @@ class VolcanoHandler(ObjectHandler):
         else:
             if obj.looped and curr_ticks >= obj.next_eruption_at:
                 obj.erupt()
-                # ... Spawn lava
+                obj_container.queue_add(
+                    Lava((
+                        obj_container.get_camera().x - Lava.WIDTH,
+                        obj_container.get_ground().touch_level - Lava.HEIGHT,
+                    ))
+                )
 
         obj.last_update = get_ticks()
 
