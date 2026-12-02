@@ -53,8 +53,8 @@ class Tumbleweed(ObjectWithPhysics):
             True
         ).get_size()
 
-        sd_x = self.width - curr_texture_size[0]
-        sd_y = self.height - curr_texture_size[1]
+        sd_x = (self.width - curr_texture_size[0]) / 2
+        sd_y = (self.height - curr_texture_size[1]) / 2
 
         core.video.texture_blit(
             self._build_texture_key(self.angle),

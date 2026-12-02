@@ -67,4 +67,5 @@ from objects.gui.pause_menu import PauseMenu
 from .tumbleweed import Tumbleweed
 from .tornado import Tornado
 from .stegosaurus import Stegosaurus
+from .spiky_poo import SpikyPoo
 # <The next generated class will be here>

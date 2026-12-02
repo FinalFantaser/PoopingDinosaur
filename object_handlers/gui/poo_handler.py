@@ -7,4 +7,4 @@ class PooMeterHandler(ObjectHandler):
     @classmethod
     def update(cls, obj: PooMeter) -> None:
         allosaurus: TRex = obj_container.get_player()
-        obj.value = allosaurus.poos
+        obj.stock = allosaurus.poos

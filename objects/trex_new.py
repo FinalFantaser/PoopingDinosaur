@@ -66,13 +66,13 @@ class TRexNew(SeparateHeadDinosaur):
         self.invincibility: int = 0
         self.last_blink: int = get_ticks()
         self.visible: bool = True
-        self.poos: int = poos
+        self.poos: list[int] = [1 for _ in range(self.MAX_POOS)]
         self.last_pooped_at: int = get_ticks()
         self.vel_x_modifier: float = 0
 
     @property
     def weight(self) -> float:
-        return self.WEIGHT + self.poos * self.POO_WEIGHT
+        return self.WEIGHT + len(self.poos) * self.POO_WEIGHT
 
     @property
     def weight_factor(self) -> float:
@@ -106,7 +106,7 @@ class TRexNew(SeparateHeadDinosaur):
         :return: total jump impulse with consideration for current speed, weight and poos.
         """
         jump_impulse = self.JUMP_ACCEL * self.weight_factor - self.vel_x_modifier
-        poo_penalty = self.poos * self.POO_WEIGHT
+        poo_penalty = len(self.poos) * self.POO_WEIGHT
 
         return jump_impulse + poo_penalty
 
@@ -116,7 +116,7 @@ class TRexNew(SeparateHeadDinosaur):
         Calculate penalty of poo weight on speed.
         :return: total velocity penalty by current poo stock.
         """
-        return self.poos * self.POO_VELOCITY_PENALTY
+        return len(self.poos) * self.POO_VELOCITY_PENALTY
 
     @property
     def total_vel_x(self) -> float:

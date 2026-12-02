@@ -83,7 +83,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             # Seeing edible dinosaurs
             if (
                     obj.state != obj.State.BITING
-                    and obj.poos < obj.MAX_POOS
+                    and len(obj.poos) < obj.MAX_POOS
                     and trex_fov.overlaps(other_obj.rect)
                     and isinstance(other_obj, cls.EDIBLE_DINOSAURS)
             ):
@@ -92,7 +92,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             # Biting edible dinosaurs
             if (
                 obj.is_biting()
-                and obj.poos < obj.MAX_POOS
+                and len(obj.poos) < obj.MAX_POOS
                 and isinstance(other_obj, cls.EDIBLE_DINOSAURS)
                 and other_obj.invincibility < 1
                 and trex_hitbox_bite.overlaps(other_obj.hitbox)
@@ -107,7 +107,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
                     # Eat smaller dinosaur (don't leave skeleton) and restore health & poos
                     if other_obj.weight < game_data.HEAVY_DINOSAUR_WEIGHT:
                         obj.heal(1)
-                        obj.poos = min(obj.poos + other_obj.HEALTH_MAX, obj.MAX_POOS)
+                        obj.poos.append(1)
                     else: # Leave skeleton
                         die_explosion: Explosion = Explosion(
                             spawn=Skeleton.instead_of(other_obj)
@@ -210,13 +210,25 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
         if (
             core.input.pressed("poop")
-            and obj.poos > 0
+            and len(obj.poos) > 0
             and get_ticks() - obj.last_pooped_at >= obj.POOP_INTERVAL
         ):
-            obj.poos -= 1
+            poo_type = obj.poos.pop()
             obj.last_pooped_at = get_ticks()
+
+            if poo_type == game_data.PooType.VANILLA:
+                new_poo_class = Poo
+            elif poo_type == game_data.PooType.SPIKY:
+                if obj.invincibility < 1:
+                    obj.health -= 1
+                    obj.invincibility = obj.INVINCIBILITY_DURATION
+
+                new_poo_class = SpikyPoo
+            else:
+                new_poo_class = Poo
+
             obj_container.queue_add(
-                Poo((obj.hitbox.left, obj.y), TRexNew.POO_WEIGHT)
+                new_poo_class((obj.hitbox.left, obj.y), TRexNew.POO_WEIGHT)
             )
 
             # Kick up
@@ -400,7 +412,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
         if vel_y is None:
             jump_impulse = dinosaur.JUMP_ACCEL * dinosaur.weight_factor - dinosaur.vel_x_modifier
-            poo_penalty = dinosaur.poos * dinosaur.POO_WEIGHT
+            poo_penalty = len(dinosaur.poos) * dinosaur.POO_WEIGHT
             vel_y = (jump_impulse + poo_penalty) / 4
 
         cur_vel_modifier = 1 if vel_x >= 0 else -1
