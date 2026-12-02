@@ -68,4 +68,5 @@ from .tumbleweed import Tumbleweed
 from .tornado import Tornado
 from .stegosaurus import Stegosaurus
 from .spiky_poo import SpikyPoo
+from .volcano import Volcano
 # <The next generated class will be here>
