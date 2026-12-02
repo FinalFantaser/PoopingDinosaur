@@ -26,6 +26,9 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
         # Human Base
         Human,
+
+        # Desert
+        Stegosaurus,
     )
 
     REACTIONS_OBSTACLE_SEE: dict[Obstacle.Type, str | None] = {
@@ -99,21 +102,25 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             ):
                 other_obj.invincibility = other_obj.INVINCIBILITY_DURATION
                 other_obj.health -= 1
+                obj.heal(1)
 
-                # Other dinosaur dies if hp below zero (yeah no shit)
+                # Other dinosaur dies if hp below zero (yeah no shit) and restores T-Rex's health & poos
                 if other_obj.health <= 0:
                     obj_container.queue_delete(other_obj)
 
-                    # Eat smaller dinosaur (don't leave skeleton) and restore health & poos
-                    if other_obj.weight < game_data.HEAVY_DINOSAUR_WEIGHT:
-                        obj.heal(1)
-                        obj.poos.append(1)
-                    else: # Leave skeleton
+                    # Heavier dinosaurs leave a skeleton
+                    if other_obj.weight >= game_data.HEAVY_DINOSAUR_WEIGHT:
                         die_explosion: Explosion = Explosion(
                             spawn=Skeleton.instead_of(other_obj)
                         ).instead_of(other_obj)
 
                         obj_container.queue_add(die_explosion)
+
+                    if isinstance(other_obj, Stegosaurus):
+                        obj.poos.append(game_data.PooType.SPIKY)
+                    else:
+                        obj.poos.append(game_data.PooType.VANILLA)
+
                 # Other dinosaur bounces forward if not killed
                 else:
                     other_obj.vel_x = min(other_obj.VEL_X_MAX * 2, other_obj.vel_x * 2)
@@ -242,6 +249,11 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
     @classmethod
     def touch_dinosaur(cls, trex: TRexNew, dinosaur: Dinosaur|Human) -> None:
+        # Hurt when falling on a stegosaurus:
+        if isinstance(dinosaur, Stegosaurus) and trex.vel_y > 0 and trex.hitbox.bottom <= obj_container.get_ground().touch_level:
+            trex.health -= 1
+            trex.invincibility = trex.INVINCIBILITY_DURATION
+
         # If a dinosaur is smol, Super Mario Brothers the sucker
         if dinosaur.weight < game_data.HEAVY_DINOSAUR_WEIGHT:
             flatten_hitbox = trex.hitbox_flatten

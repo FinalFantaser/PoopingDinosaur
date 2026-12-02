@@ -1,15 +1,12 @@
 from random import randint, choice
 import core.video
 from objects import (
-    Rect,
     Object,
     Camera,
     Ground,
     Cloud,
     Obstacle,
-    Dinosaur,
-    Velociraptor,
-    Austroraptor, Pterodactyl, Direction, Tumbleweed
+    Pterodactyl,
 )
 
 
@@ -201,7 +198,10 @@ class BiomeGenerator:
             create = False
 
         if create:
-            new_npc = npc_class(pos=(self.camera.right + 1, 0))
-            self.put_on_ground(new_npc)
+            new_npc = npc_class(pos=(
+                self.camera.right + 1,
+                Pterodactyl.MAX_ALTITUDE if npc_class is Pterodactyl else self.ground.touch_level - npc_class.SIZE[1],
+            ))
+
             self.last_npc_pos = new_npc.pos
             obj_container.queue_add(new_npc)

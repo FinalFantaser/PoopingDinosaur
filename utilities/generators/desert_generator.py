@@ -12,6 +12,8 @@ from objects import (
 
     Austroraptor,
     Velociraptor,
+    Pterodactyl,
+    Stegosaurus,
 )
 from data_containers import objects as obj_container
 from .biome_generator import BiomeGenerator
@@ -21,13 +23,17 @@ class DesertGenerator(BiomeGenerator):
     BACKGROUND_2_INTERVAL: tuple[int, int] = 30, 45
 
     NPC_RATE: dict[type[Austroraptor|Velociraptor], int] = {
-        Austroraptor: 45,
-        Velociraptor: 45,
+        Austroraptor: 30,
+        Velociraptor: 25,
+        Pterodactyl: 25,
+        Stegosaurus: 25,
     }
 
     NPC_INTERVAL: dict[type[Austroraptor|Velociraptor], tuple[int, int]] = {
         Austroraptor: (8, 10),
         Velociraptor: (8, 10),
+        Pterodactyl: (8, 10),
+        Stegosaurus: (8, 10)
     }
 
     NPC: dict[type[Austroraptor|Velociraptor], ...] = tuple(NPC_RATE.keys())
@@ -100,3 +106,4 @@ class DesertGenerator(BiomeGenerator):
 
             draw_x += Ground.BLOCK_W * randint(*self.OBSTACLE_INTERVAL[obstacle_type])
             self.last_obstacle_pos = draw_x, self.ground.touch_level
+

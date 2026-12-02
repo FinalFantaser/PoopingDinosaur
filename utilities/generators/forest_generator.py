@@ -84,28 +84,7 @@ class ForestGenerator(BiomeGenerator):
         obj_container.add(self.forest)
 
     def npc(self):
-        """Creates NPCs within vicinity"""
-        npc_class: type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus] = choice(self.NPC)
-        interval = randint(*self.NPC_INTERVAL[npc_class]) * self.ground.BLOCK_W
-        rate = self.NPC_RATE[npc_class]
-
-        if rate > 0:
-            create = self.camera.right - self.last_npc_pos[0] >= interval and randint(0, 100) <= rate
-        else:
-            create = False
-
-        if create:
-            new_npc = npc_class(
-                pos=(
-                    self.camera.right + 1,
-                    Pterodactyl.MAX_ALTITUDE if npc_class is Pterodactyl else self.ground.touch_level - npc_class.SIZE[1],
-                )
-            )
-
-            self.last_npc_pos = new_npc.pos
-            obj_container.queue_add(new_npc)
-
-
+        super().npc()
         self.triceratops()
 
 

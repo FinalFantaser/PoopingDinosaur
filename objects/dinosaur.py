@@ -74,7 +74,10 @@ class Dinosaur(ObjectWithPhysics):
         super().__init__(
             id=self.ID_STUB % self._total,
             pos=pos,
-            size=self.SIZE
+            size=self.SIZE,
+            texture_name=self.TEXTURE_NAME,
+            total_frames=self.TOTAL_FRAMES,
+            anim_interval=self.ANIM_INTERVAL,
         )
 
         if flippable:
@@ -165,5 +168,6 @@ class Dinosaur(ObjectWithPhysics):
         self.last_frame_change = 0
 
     def calc_anim_interval(self, init_interval: int) -> int:
+        """Change frame change interval based on dinosaur's speed"""
         speed_ratio = min(abs(self.vel_x) / self.VEL_X_MAX, 1.0)
         return max(50, int(init_interval * (1.0 - 0.5 * speed_ratio)))
