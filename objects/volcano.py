@@ -1,9 +1,7 @@
 from random import randint
-from math import floor
 from pygame import Rect as PygameRect
 from pygame.time import get_ticks
 import core.video
-from .direction import Direction
 from .rect import Rect
 from .layer import Layer
 from .object import Object
@@ -26,6 +24,9 @@ class Volcano(Object):
     WIDTH: float = 256
     HEIGHT: float = 147
     SIZE: tuple[float, float] = WIDTH, HEIGHT
+    POS_X: int = int(core.video.get_screen_rect().centerx - WIDTH/2)
+    POS_Y: int = 0
+    POS: tuple[int, int] = POS_X, POS_Y
     TOTAL_FRAMES: int = 2
     ANIM_INTERVAL: int = 250
     ERUPTION_INTERVAL_RANGE: tuple[int, int] = 3000, 7500
@@ -35,7 +36,7 @@ class Volcano(Object):
     def __init__(self, looped: bool = False) -> None:
         super().__init__(
             id=self.ID,
-            pos=(0, 0),
+            pos=self.POS,
             size=self.SIZE,
             texture_name=self.TEXTURE_NAME,
             total_frames=self.TOTAL_FRAMES,

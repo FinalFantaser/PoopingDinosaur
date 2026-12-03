@@ -18,6 +18,10 @@ game_mode_human_base_title: Human Base
 game_mode_human_base_description: A showcase for the human base
 game_mode_desert_title: Desert
 game_mode_desert_description: A showcase for the desert biome
+game_mode_volcano_looped_title: Volcano (looped)
+game_mode_volcano_looped_description: A showcase for a looped volcano
+game_mode_volcano_triggered_title: Volcano (triggered)
+game_mode_volcano_triggered_description: Eat fire berries; poo in pits; volcano go boom
 
 win: You won. Yay. Or something. Good (blow)job.
 game_over: Game Over

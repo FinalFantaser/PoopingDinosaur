@@ -1,7 +1,7 @@
 from pygame.time import get_ticks
-from objects import Rect, Layer, Direction, Object, Ground, Camera, Tornado
+from objects import Tornado
 from .object_handler import ObjectHandler
-from data_containers import objects as obj_container, game_data
+from data_containers import objects as obj_container
 
 
 class TornadoHandler(ObjectHandler):
