@@ -70,4 +70,5 @@ from .stegosaurus import Stegosaurus
 from .spiky_poo import SpikyPoo
 from .volcano import Volcano
 from .lava import Lava
+from .fire_berries import FireBerries
 # <The next generated class will be here>
