@@ -10,9 +10,11 @@ class VolcanoHandler(ObjectHandler):
         curr_ticks = get_ticks()
 
         if obj.is_erupting:
+            obj_container.get_camera().shake()
             if curr_ticks >= obj.started_erupting_at + obj.ERUPTION_DURATION:
                 obj.stop_erupting()
         else:
+            obj_container.get_camera().stop_shaking()
             if obj.looped and curr_ticks >= obj.next_eruption_at:
                 obj.erupt()
                 obj_container.queue_add(

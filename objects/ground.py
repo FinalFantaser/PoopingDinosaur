@@ -50,7 +50,7 @@ class Ground(Object):
                 self.texture_name,
                 (
                     math.floor(draw_x),
-                    math.floor(self.POS_Y),
+                    math.floor(self.POS_Y - viewpoint.y),
                 ),
                 (self.tiles[_] * self.BLOCK_W, 0, self.BLOCK_W, self.BLOCK_H),
             )

@@ -1,12 +1,16 @@
+from random import randint
 from typing import Self
 import core.video
 from objects.object import Object, Rect
 
 
 class Camera(Object):
+    __slots__ = *Object.__slots__, "is_shaking"
+
     ID: str = 'camera'
     VISIBLE: bool = False
     HANDLER_NAME: str|None = 'CameraHandler'
+    SHAKE_RANGE: tuple[float, float] = -4, 4
 
     def __init__(self, pos: tuple[int|float, int|float] = (0,0)):
         super().__init__(
@@ -14,6 +18,8 @@ class Camera(Object):
             pos=pos,
             size=core.video.get_screen_rect().size
         )
+
+        self.is_shaking: bool = False
 
     def within_viewpoint(self, other_obj: Object) -> bool:
         return self.rect.overlaps(other_obj.rect)
@@ -59,3 +65,9 @@ class Camera(Object):
     @bottom.setter
     def bottom(self, new_bottom: float) -> None:
         self.rect.bottom = new_bottom
+
+    def shake(self) -> None:
+        self.is_shaking = True
+
+    def stop_shaking(self) -> None:
+        self.is_shaking = False
