@@ -53,6 +53,7 @@ from .stegosaurus_handler import StegosaurusHandler
 from .volcano_handler import VolcanoHandler
 from .lava_handler import LavaHandler
 from .ash_cloud_handler import AshCloudHandler
+from .volcano_activator_handler import VolcanoActivatorHandler
 # <The next generated class will be here>
 
 object_handlers: dict[str, type[ObjectHandler]] = {

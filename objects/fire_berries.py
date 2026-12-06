@@ -8,6 +8,8 @@ from .layer import Layer
 from .object import Object
 
 class FireBerries(Object):
+    __slots__ = *Object.__slots__, "eaten"
+
     ID_STUB: str = "fire_berries_%d"
     TEXTURE_NAME: str = "fire_berries.png"
     WIDTH: float = 32
@@ -29,6 +31,7 @@ class FireBerries(Object):
             anim_interval=self.ANIM_INTERVAL
         )
 
+        self.eaten: int = 0
 
     def draw(self, viewpoint: Rect) -> None:
         if not viewpoint.overlaps(self.rect):
@@ -39,5 +42,11 @@ class FireBerries(Object):
             (
                 floor(self.x - viewpoint.x),
                 floor(self.y - viewpoint.y),
+            ),
+            PygameRect(
+                0,
+                int(self.eaten * self.width),
+                int(self.width),
+                int(self.height),
             )
         )

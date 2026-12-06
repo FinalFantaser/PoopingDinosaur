@@ -4,3 +4,4 @@ from .cave_generator import CaveGenerator
 from .human_base_generator import HumanBaseGenerator
 from .desert_generator import DesertGenerator
 from .volcano_looped_generator import VolcanoLoopedGenerator
+from .volcano_activated_generator import VolcanoActivatedGenerator

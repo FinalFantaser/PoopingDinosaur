@@ -6,6 +6,7 @@ from .caves import Caves
 from .human_base import HumanBase
 from .desert import Desert
 from .volcano_looped import VolcanoLooped
+from .volcano_activated import VolcanoActivated
 
 from .main_menu import MainMenu
 from .select_game_mode import SelectGameMode

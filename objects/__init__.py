@@ -72,4 +72,6 @@ from .volcano import Volcano
 from .lava import Lava
 from .fire_berries import FireBerries
 from .ash_cloud import AshCloud
+from .volcano_activator import VolcanoActivator
+from .explosive_poo import ExplosivePoo
 # <The next generated class will be here>

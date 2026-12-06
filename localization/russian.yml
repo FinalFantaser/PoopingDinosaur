@@ -20,8 +20,8 @@ game_mode_desert_title: Пустыня
 game_mode_desert_description: Демонстрация пустынного биома
 game_mode_volcano_looped_title: Вулкан (цикличный)
 game_mode_volcano_looped_description: Демонстрация с цикличным вулканом
-game_mode_volcano_triggered_title: Вулкан (активируемый)
-game_mode_volcano_triggered_description: Ягода еш; в яму как-как; вулкан бабах
+game_mode_volcano_activated_title: Вулкан (активируемый)
+game_mode_volcano_activated_description: Ягода еш; в яму как-как; вулкан бабах
 
 win: Ты выиграл. Ура. Молодец. Молодцы сосут концы.
 game_over: Потрачено
