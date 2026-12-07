@@ -16,7 +16,7 @@ class PooMeter(Object):
     TEXTURES: dict[int, str] = {
         1: "poo.png",
         2: "poo_spiky.png",
-        # 3: "poo_explosive.png"
+        3: "poo_explosive.png"
     }
     POO_DRAW_RECT: PygameRect = PygameRect((0, 0), SIZE_POO)
 

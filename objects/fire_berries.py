@@ -45,7 +45,7 @@ class FireBerries(Object):
             ),
             PygameRect(
                 0,
-                int(self.eaten * self.width),
+                int(self.eaten * self.height),
                 int(self.width),
                 int(self.height),
             )

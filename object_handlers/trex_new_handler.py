@@ -31,6 +31,10 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         Stegosaurus,
     )
 
+    EDIBLE_OBJECTS: tuple[type[FireBerries], ...] = (
+        FireBerries,
+    )
+
     REACTIONS_OBSTACLE_SEE: dict[Obstacle.Type, str | None] = {
         Obstacle.Type.CACTUS: None,
         Obstacle.Type.THORNS: None,
@@ -92,6 +96,19 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             ):
                 obj.start_biting()
 
+            # Seeing edible objects
+            if (
+                    obj.state != obj.State.BITING
+                    and len(obj.poos) < obj.MAX_POOS
+                    and trex_fov.overlaps(other_obj.rect)
+                    and isinstance(other_obj, cls.EDIBLE_OBJECTS)
+            ):
+                if isinstance(other_obj, FireBerries):
+                    if other_obj.eaten != 1:
+                        obj.start_biting()
+                else:
+                    obj.start_biting()
+
             # Biting edible dinosaurs
             if (
                 obj.is_biting()
@@ -127,6 +144,18 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
                     if other_obj.hitbox.bottom >= obj_container.get_ground().touch_level:
                         other_obj.vel_y = obj.JUMP_ACCEL
+
+            # Biting edible objects
+            if (
+                    obj.is_biting()
+                    and len(obj.poos) < obj.MAX_POOS
+                    and isinstance(other_obj, cls.EDIBLE_OBJECTS)
+                    and trex_hitbox_bite.overlaps(getattr(other_obj, "hitbox", other_obj.rect))
+            ):
+                if isinstance(other_obj, FireBerries):
+                    if other_obj.eaten != 1:
+                        other_obj.eaten = 1
+                        obj.poos.append(game_data.PooType.EXPLOSIVE)
 
             # Skipping obstacles and NPCs if invincible
             if obj.invincibility > 0:
@@ -223,8 +252,8 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             poo_type = obj.poos.pop()
             obj.last_pooped_at = get_ticks()
 
-            if poo_type == game_data.PooType.VANILLA:
-                new_poo_class = Poo
+            if poo_type == game_data.PooType.EXPLOSIVE:
+                new_poo_class = ExplosivePoo
             elif poo_type == game_data.PooType.SPIKY:
                 if obj.invincibility < 1:
                     obj.health -= 1
