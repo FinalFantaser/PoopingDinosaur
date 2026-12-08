@@ -1,4 +1,4 @@
-from objects import Mountains, Volcano
+from objects import Mountains, Volcano, Object
 from data_containers import objects as obj_container
 from .desert_generator import DesertGenerator
 

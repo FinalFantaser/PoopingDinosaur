@@ -1,6 +1,6 @@
 from enum import Enum
 from typing import Iterable, Self
-from objects import Object, Layer, Camera, TRexNew, TRexNewCave, Ground, Dinosaur
+from objects import Object, Rect, Layer, Camera, TRexNew, TRexNewCave, Ground, Dinosaur
 
 
 class _TaskType(int, Enum):
@@ -24,6 +24,7 @@ class Filter:
             visible: bool|None = None,
             with_handler: bool|None = None,
             id: str|None = None,
+            rect: Rect|None = None,
             limit: int = 1,
             return_type: type[dict|set|tuple|list] = type[dict],
     ):
@@ -36,6 +37,7 @@ class Filter:
         self.visible: bool|None = visible
         self.with_handler: bool|None = with_handler
         self.id: str|None = id
+        self.rect: Rect|None = rect
         self.limit: int = limit
         self.return_type: type[dict|set|tuple|list] = return_type
 
@@ -63,16 +65,8 @@ class Filter:
         self.id = f"!{id}"
         return self
 
-    def with_collision(self) -> Self:
-        self.collision = True
-        return self
-
-    def no_collision(self) -> Self:
-        self.collision = False
-        return self
-
-    def skip_collision(self) -> Self:
-        self.collision = None
+    def overlaps_with(self, rect: Rect) -> Self:
+        self.rect = rect
         return self
 
     def limit_by(self, limit: int) -> Self:
@@ -90,19 +84,22 @@ class Filter:
             check = isinstance(obj, self.obj_type)
 
         if self.layer is not None:
-            check = obj.LAYER == self.layer
+            check = check and obj.LAYER == self.layer
 
         if self.visible is not None:
-            check = obj.VISIBLE == self.visible
+            check = check and obj.VISIBLE == self.visible
 
         if self.with_handler is not None:
-            check = obj.HANDLER_NAME is not None
+            check = check and obj.HANDLER_NAME is not None
 
         if self.id is not None:
-            if check[0] == '!':
-                check = obj.id != self.id[1:]
+            if self.id[0] == '!':
+                check = check and obj.id != self.id[1:]
             else:
-                check = obj.id == self.id
+                check = check and obj.id == self.id
+
+        if self.rect is not None:
+            check = check and getattr(obj, "hitbox", obj.rect).overlaps(self.rect)
 
         return check
 
@@ -177,7 +174,7 @@ def get(id: str, throw: bool = False) -> Object|None:
     return obj
 
 
-def filter(filter: Filter) -> dict[str, Object]|Iterable[Object]|Object|None:
+def find(filter: Filter) -> dict[str, Object] | Iterable[Object] | Object | None:
     if filter.limit == 1:
         return next(
             (obj for obj in _all.values() if filter.check(obj)),

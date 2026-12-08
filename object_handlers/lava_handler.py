@@ -1,10 +1,25 @@
 from pygame.time import get_ticks
-from objects import Camera, TRexNew, Skeleton, Lava, Explosion, Dinosaur
+from objects import Camera, TRexNew, Skeleton, Lava, Explosion, Dinosaur, VolcanoActivator
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
 
 
 class LavaHandler(ObjectHandler):
+    INDESTRUCTIBLE: tuple[
+        type[
+            Camera
+            |Explosion
+            |Skeleton
+            |VolcanoActivator
+        ],
+        ...
+    ] = (
+            Camera,
+            Explosion,
+            Skeleton,
+            VolcanoActivator,
+    )
+
     @classmethod
     def update(cls, obj: Lava):
         if cls.delete_if_passed_camera(obj):
@@ -13,7 +28,7 @@ class LavaHandler(ObjectHandler):
         cls.physics(obj)
 
         for other_obj in obj_container.main_layer().values():
-            if isinstance(other_obj, (Camera, Explosion, Skeleton)):
+            if isinstance(other_obj, cls.INDESTRUCTIBLE):
                 continue
 
             if other_obj is obj:

@@ -162,9 +162,9 @@ class BiomeGenerator:
             draw_x += multiplier * Ground.BLOCK_W
             self.last_obstacle_pos = draw_x, self.last_obstacle_pos[1]
 
-    def objects(self):
+    def objects(self) -> Object|None:
         if len(self.OBJECTS) < 1:
-            return
+            return None
 
         obj_class: type[Object] = choice(self.OBJECTS)
         interval = randint(*self.OBJECT_INTERVAL[obj_class]) * self.ground.BLOCK_W
@@ -176,17 +176,19 @@ class BiomeGenerator:
             create = False
 
         if not create:
-            return
+            return None
 
         new_object = obj_class(pos=(self.camera.right + 1, 0))
         self.put_on_ground(new_object)
         self.last_object_pos = new_object.pos
         obj_container.queue_add(new_object)
 
-    def npc(self):
+        return new_object
+
+    def npc(self) -> Object|None:
         """Creates NPCs within vicinity"""
         if len(self.NPC) < 1:
-            return
+            return None
 
         npc_class: type[Object] = choice(self.NPC)
         interval = randint(*self.NPC_INTERVAL[npc_class]) * self.ground.BLOCK_W
@@ -205,3 +207,7 @@ class BiomeGenerator:
 
             self.last_npc_pos = new_npc.pos
             obj_container.queue_add(new_npc)
+
+            return new_npc
+        else:
+            return None

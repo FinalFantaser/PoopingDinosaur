@@ -42,7 +42,7 @@ class BulletHandler(ObjectHandler):
 
         obj.x += obj.VEL_X * obj.direction.value[0] / 1000 * time_delta
 
-        for target in obj_container.filter(obj_filter):
+        for target in obj_container.find(obj_filter):
             if not obj.rect.overlaps(getattr(target, "hitbox", target.rect)):
                 continue
 

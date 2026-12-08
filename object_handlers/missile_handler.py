@@ -28,7 +28,7 @@ class MissileHandler(ObjectHandler):
     @classmethod
     def track_target(cls, missile: Missile) -> None:
         if missile.target_id is None:
-            helicopter = obj_container.filter(
+            helicopter = obj_container.find(
                 obj_container.Filter().by_type(Helicopter).limit_by(1)
             )
 
