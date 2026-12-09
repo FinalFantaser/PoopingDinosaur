@@ -14,6 +14,7 @@ from .allosaurus_handler import AllosaurusHandler
 from .snek_handler import SnekHandler
 from .zephyrosaurus_handler import ZephyrosaurusHandler
 from .zombiesaurus_handler import ZombiesaurusHandler
+from .stegosaurus_handler import StegosaurusHandler
 
 # Human NPCs
 from .scientist_handler import ScientistHandler
@@ -40,6 +41,12 @@ from .missile_silo_handler import MissileSiloHandler
 from .missile_handler import MissileHandler
 from .bomb_handler import BombHandler
 from .bullet_handler import BulletHandler
+from .tumbleweed_handler import TumbleweedHandler
+from .tornado_handler import TornadoHandler
+from .volcano_handler import VolcanoHandler
+from .lava_handler import LavaHandler
+from .ash_cloud_handler import AshCloudHandler
+from .volcano_activator_handler import VolcanoActivatorHandler
 
 # GUI
 from .gui.health_meter_handler import HealthMeterHandler
@@ -47,12 +54,6 @@ from .gui.poo_handler import PooMeterHandler
 from .gui.pause_menu_handler import PauseMenuHandler
 
 # CLASSES MADE WITH multitool.py
-from .tumbleweed_handler import TumbleweedHandler
-from .tornado_handler import TornadoHandler
-from .stegosaurus_handler import StegosaurusHandler
-from .volcano_handler import VolcanoHandler
-from .lava_handler import LavaHandler
-from .ash_cloud_handler import AshCloudHandler
 # <The next generated class will be here>
 
 object_handlers: dict[str, type[ObjectHandler]] = {

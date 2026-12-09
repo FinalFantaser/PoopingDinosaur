@@ -36,6 +36,15 @@ from .missile_silo import MissileSilo
 from .missile import Missile
 from .bomb import Bomb
 from .bullet import Bullet
+from .tumbleweed import Tumbleweed
+from .tornado import Tornado
+from .volcano import Volcano
+from .lava import Lava
+from .fire_berries import FireBerries
+from .ash_cloud import AshCloud
+from .volcano_activator import VolcanoActivator
+from .explosive_poo import ExplosivePoo
+from .spiky_poo import SpikyPoo
 
 # Dinosaurs
 from .dinosaur import Dinosaur
@@ -50,6 +59,7 @@ from .allosaurus import Allosaurus
 from .snek import Snek
 from .zephyrosaurus import Zephyrosaurus
 from .zombiesaurus import Zombiesaurus
+from .stegosaurus import Stegosaurus
 
 # Human NPCs
 from .human import Human
@@ -64,14 +74,5 @@ from objects.gui.poo_meter import PooMeter
 from objects.gui.pause_menu import PauseMenu
 
 # OBJECTS MADE WITH multitool.py
-from .tumbleweed import Tumbleweed
-from .tornado import Tornado
-from .stegosaurus import Stegosaurus
-from .spiky_poo import SpikyPoo
-from .volcano import Volcano
-from .lava import Lava
-from .fire_berries import FireBerries
-from .ash_cloud import AshCloud
-from .volcano_activator import VolcanoActivator
-from .explosive_poo import ExplosivePoo
+from .edmontosaurus import Edmontosaurus
 # <The next generated class will be here>

@@ -43,7 +43,7 @@ class Stegosaurus(Dinosaur):
             direction: Direction|None = Direction.LEFT
     ) -> None:
         super().__init__(pos=pos, flippable=False)
-        self.direction: Direction = direction if direction is not None else choice((Direction.LEFT, Direction.RIGHT))
+        self.direction = direction if direction is not None else choice((Direction.LEFT, Direction.RIGHT))
 
         self.next_x: float = 0
         self.next_turn: int = get_ticks()
