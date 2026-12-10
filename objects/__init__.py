@@ -75,4 +75,5 @@ from objects.gui.pause_menu import PauseMenu
 
 # OBJECTS MADE WITH multitool.py
 from .edmontosaurus import Edmontosaurus
+from .background_cycads import BackgroundCycads
 # <The next generated class will be here>
