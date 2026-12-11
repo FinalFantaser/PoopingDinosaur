@@ -21,13 +21,13 @@ class Edmontosaurus(Dinosaur):
     TOTAL_FRAMES: int = 2
     DRAW_AREA: PygameRect = PygameRect(0, 0, *SIZE)
     FOV_SIZE: tuple[float, float] = core.video.get_screen_rect().width / 2, core.video.get_screen_rect().height / 4
-    VEL_X_MIN: float = 175
+    VEL_X_MIN: float = 75
     VEL_X_MAX: float = VEL_X_MIN * 2.5
     VEL_X_MAX_IN: float = 1.75  # Seconds to reach maximum speed
     INVINCIBILITY_DURATION = 1000
     WEIGHT: float = 3500.0
     WEIGHT_FACTOR: float = 1.0
-    JUMP_ACCEL: float = -(WEIGHT * 8)
+    JUMP_ACCEL: float = -(WEIGHT * 0.08)
     HEALTH_MAX: int = 1
 
     _total: int = 0

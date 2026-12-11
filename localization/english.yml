@@ -22,6 +22,8 @@ game_mode_volcano_looped_title: Volcano (looped)
 game_mode_volcano_looped_description: A showcase for a looped volcano
 game_mode_volcano_activated_title: Volcano (triggered)
 game_mode_volcano_activated_description: Eat fire berries; poo in pits; volcano go boom
+game_mode_meadows_title: Meadows
+game_mode_meadows_description: A showcase for the meadows biome
 
 win: You won. Yay. Or something. Good (blow)job.
 game_over: Game Over

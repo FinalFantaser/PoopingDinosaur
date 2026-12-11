@@ -35,11 +35,7 @@ class MeadowGenerator(BiomeGenerator):
         Obstacle.Type.FERN: 25,
     }
 
-    OBSTACLE_INTERVAL: dict[Obstacle.Type, tuple[int, int]] = {
-        Obstacle.Type.TREE: (10, 15),
-        Obstacle.Type.STONE: (10, 15),
-        Obstacle.Type.FERN: (10, 15),
-    }
+    OBSTACLE_INTERVAL: tuple[int, int] = 10, 15
 
     OBSTACLES: tuple[Obstacle.Type, ...] = tuple(OBSTACLE_RATE.keys())
 

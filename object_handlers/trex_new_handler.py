@@ -29,6 +29,9 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
         # Desert
         Stegosaurus,
+
+        # Meadows
+        Edmontosaurus,
     )
 
     EDIBLE_OBJECTS: tuple[type[FireBerries], ...] = (

@@ -77,6 +77,7 @@ class SelectGameMode(Scene):
             "Desert": _Card("game_mode_desert_title", "game_mode_desert_description", "game_mode_desert.png"),
             "VolcanoLooped": _Card("game_mode_volcano_looped_title", "game_mode_volcano_looped_description", "game_mode_volcano_looped.png"),
             "VolcanoActivated": _Card("game_mode_volcano_activated_title", "game_mode_volcano_activated_description", "game_mode_volcano_activated.png"),
+            "Meadows": _Card("game_mode_meadows_title", "game_mode_meadows_description", "game_mode_meadows.png")
             # ...
         }
 

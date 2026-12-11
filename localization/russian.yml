@@ -22,6 +22,8 @@ game_mode_volcano_looped_title: Вулкан (цикличный)
 game_mode_volcano_looped_description: Демонстрация с цикличным вулканом
 game_mode_volcano_activated_title: Вулкан (активируемый)
 game_mode_volcano_activated_description: Ягода еш; в яму как-как; вулкан бабах
+game_mode_meadows_title: Луга
+game_mode_meadows_description: Демонстрация лугового биома
 
 win: Ты выиграл. Ура. Молодец. Молодцы сосут концы.
 game_over: Потрачено
