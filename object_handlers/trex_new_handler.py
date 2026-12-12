@@ -54,6 +54,9 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
     @classmethod
     def update(cls, obj: TRexNew) -> None:
+        if cls.game_is_over(obj):
+            return
+
         cls.physics(obj)
         cls.read_input(obj)
 
@@ -188,8 +191,32 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         obj.last_update = get_ticks()
 
     @classmethod
+    def game_is_over(cls, obj: TRexNew) -> bool:
+        """
+        Check health and play death animation.
+        :param obj: T-Rex himself
+        :return: ``True`` if T-Rex is dead and the animation is finished, ``False`` otherwise.
+        """
+
+        if obj.health > 0:
+            return False
+
+        if obj.state != obj.State.DEAD:
+            obj.die()
+            if obj.vel_y != 0:
+                obj.vel_y = obj.JUMP_ACCEL * 2
+
+            return False
+
+        return obj.y >= core.video.get_screen_rect().height
+
+    @classmethod
     def physics(cls, obj: TRexNew) -> None:
         cls.gravity(obj)
+
+        if obj.state == obj.State.DEAD:
+            obj.vel_x = 0
+            return
 
         # Horizontal movement
         vel_x_modifier = obj.vel_x_modifier
@@ -200,6 +227,22 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         total_vel_x: float = obj.total_vel_x + vel_x_modifier
 
         obj.x += total_vel_x / 1000 * obj.update_delta * obj.direction.value[0]
+
+    @classmethod
+    def gravity(cls, obj: TRexNew) -> None:
+        """
+        Small addition to basic gravity method: don't check ground collision if T-Rex is dead
+        :param obj:
+        :return:
+        """
+
+        if obj.state == obj.State.DEAD:
+            update_delta: int = obj.update_delta
+            fall_accel: float = game_data.GRAVITY_PIXELS * obj.WEIGHT_FACTOR
+            obj.vel_y += fall_accel / 1000 * update_delta
+            obj.y += obj.vel_y / 1000 * update_delta
+        else:
+            super().gravity(obj)
 
     @classmethod
     def react_to_objects(cls, dinosaur: TRexNew, obstacle: Object) -> None:
@@ -226,6 +269,9 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
     @classmethod
     def read_input(cls, obj: TRexNew) -> None:
+        if obj.state == obj.State.DEAD:
+            return
+
         ground: Ground = obj_container.get_ground()
         update_delta: int = obj.update_delta
         accel_x: float = obj.ACCEL_X_MODIFIER_PER_MICROSECOND * update_delta

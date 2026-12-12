@@ -1,3 +1,4 @@
+from math import floor
 import core.video
 
 from pygame import Rect as PygameRect
@@ -49,6 +50,7 @@ class TRexNew(SeparateHeadDinosaur):
     HEAD_POS: tuple[float, float] = -6, 0
     DRAW_AREA: PygameRect = PygameRect(0, 0, *SIZE_BODY)
     DRAW_AREA_HEAD: PygameRect = PygameRect(0, 32, *SIZE_HEAD)
+    DRAW_AREA_HEAD_DEAD: PygameRect = PygameRect(0, 60, *SIZE_HEAD)
     FOV_SIZE: tuple[float, float] = SIZE[0] + SIZE_HEAD[0] * 2, SIZE[1]
     HITBOX: Rect = Rect(20, 0, 26, 16)
     HITBOX_FLATTEN: tuple[float, float, float, float] = 20, 0, 16, 16
@@ -69,6 +71,26 @@ class TRexNew(SeparateHeadDinosaur):
         self.poos: list[int] = [1 for _ in range(self.MAX_POOS)]
         self.last_pooped_at: int = get_ticks()
         self.vel_x_modifier: float = 0
+
+    def draw_head(self, viewpoint: Rect) -> None:
+        if self.state == self.State.DEAD:
+            texture_offset_y = max(0, self.direction.value[0]) * self.SIZE_HEAD[1]
+
+            head_rect = self.rect_head
+
+            dest_x = floor(head_rect.x - viewpoint.x)
+            dest_y = floor(head_rect.y - viewpoint.y)
+
+            draw_area_x = int(self.curr_frame_head * self.SIZE_HEAD[0])
+            draw_area_y = int(self.DRAW_AREA_HEAD_DEAD[1] + texture_offset_y)
+
+            core.video.texture_blit(
+                self.TEXTURE_NAME,
+                (dest_x, dest_y),
+                (draw_area_x, draw_area_y, self.DRAW_AREA_HEAD_DEAD.width, self.DRAW_AREA_HEAD_DEAD.height),
+            )
+        else:
+            super().draw_head(viewpoint)
 
     @property
     def weight(self) -> float:

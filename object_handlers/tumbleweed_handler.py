@@ -20,10 +20,12 @@ class TumbleweedHandler(ObjectHandler):
 
         player = obj_container.get_player()
 
-        if player.hitbox.overlaps(obj.hitbox) and player.invincibility < 1:
-            player.invincibility = player.INVINCIBILITY_DURATION
-            player.vel_x = -player.VEL_X_MIN
-            player.vel_y = player.JUMP_ACCEL
+        if player.hitbox.overlaps(obj.hitbox):
+            if player.invincibility < 1:
+                player.health -= 1
+                player.invincibility = player.INVINCIBILITY_DURATION
+                player.vel_x = -player.VEL_X_MIN
+                player.vel_y = player.JUMP_ACCEL
 
         obj.last_update = get_ticks()
 

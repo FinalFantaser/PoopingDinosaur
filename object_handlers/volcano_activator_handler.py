@@ -17,8 +17,6 @@ class VolcanoActivatorHandler(ObjectHandler):
         if poo is None:
             return
 
-        print(poo)
-
         obj_container.queue_delete(poo)
         obj_container.queue_add(Explosion().instead_of(poo))
 

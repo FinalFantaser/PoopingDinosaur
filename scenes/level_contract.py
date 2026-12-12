@@ -43,9 +43,11 @@ class LevelContract(Scene):
             return
 
         if obj_container.get_player().health <= 0:
-            self.done = True
-            self.next_scene = 'GameOverScreen'
-            return
+            # Quit after playing death animation
+            if obj_container.get_player().y >= core.video.get_screen_rect().height:
+                self.done = True
+                self.next_scene = 'GameOverScreen'
+                return
 
         if obj_container.get(PauseMenu.ID) is None:
             if self.generator is not None:
