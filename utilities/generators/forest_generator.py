@@ -55,6 +55,13 @@ class ForestGenerator(BiomeGenerator):
         Allosaurus: (10, 15),
     }
 
+    NPC_LIMIT: dict[type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus], int] = {
+        Velociraptor: 4,
+        Austroraptor: 2,
+        Pterodactyl: 2,
+        Allosaurus: 1,
+    }
+
     NPC: tuple[type[Velociraptor|Austroraptor|Pterodactyl|Allosaurus], ...] = tuple(NPC_RATE.keys())
 
     OBSTACLE_RATE: dict[Obstacle.Type, int] = {

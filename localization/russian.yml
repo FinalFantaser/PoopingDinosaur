@@ -28,4 +28,6 @@ game_mode_meadows_description: Демонстрация лугового био�
 win: Ты выиграл. Ура. Молодец. Молодцы сосут концы.
 game_over: Потрачено
 
-ballbuster_needles: Ты весь как на иголках, успокойся
+ball_buster_default: Экая незадача
+ball_buster_cactus: Ты весь как на иголках, успокойся
+ball_buster_lava: Родина там, где попа в тепле

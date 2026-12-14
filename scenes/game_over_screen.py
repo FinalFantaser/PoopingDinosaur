@@ -1,33 +1,33 @@
 import random
 import pygame.time
 from pygame import Surface
-from objects import Rect
 import core
+from objects import Rect
+from data_containers import game_data
+from utilities import BallBuster, BallBusterSelector
 from scenes.scene import Scene
 
 
 class GameOverScreen(Scene):
-    IMAGE_PLACEHOLDER = "game_over_placeholder.png"
-    IMAGE_SIZE: tuple[float, float] = 64, 64
-
-    BALLBUSTERS: list = [
-        "ballbuster_needles",
-    ]
-
     INPUT_INTERVAL: int = 125
 
     def __init__(self):
         super().__init__()
         self.fps = 30
 
-        self.picture: str = self.IMAGE_PLACEHOLDER
-        self.pic_rect: Rect = Rect(0, 0, *self.IMAGE_SIZE)
+        if game_data.game_over_screen is None or game_data.game_over_ball_buster is None:
+            ball_buster = BallBuster()
+            game_data.game_over_screen = game_data.game_over_screen or ball_buster.picture
+            game_data.game_over_ball_buster = game_data.game_over_ball_buster or ball_buster.text
+
+        self.picture: str = game_data.game_over_screen
+        self.pic_rect: Rect = Rect(0, 0, *BallBusterSelector.IMAGE_SIZE)
         self.pic_rect.center = core.video.get_screen_rect().center
         core.video.texture_load(core.paths.TEXTURES / self.picture, self.picture)
 
         self.labels: dict[str, Surface] = {
             "game_over": core.gui.text_render(core.localization.translate("game_over")),
-            "ballbuster": core.gui.text_render(core.localization.translate(random.choice(self.BALLBUSTERS))),
+            "ball_buster": core.gui.text_render(core.localization.translate(game_data.game_over_ball_buster)),
         }
 
         self.labels_pos: dict[str, tuple[float, float]] = {
@@ -36,8 +36,8 @@ class GameOverScreen(Scene):
                     self.pic_rect.top - core.gui.MARGIN[1] - self.labels["game_over"].get_height(),
             ),
 
-            'ballbuster': (
-                    self.pic_rect.center[0] - self.labels["ballbuster"].get_width() / 2,
+            'ball_buster': (
+                    self.pic_rect.center[0] - self.labels["ball_buster"].get_width() / 2,
                     self.pic_rect.bottom + core.gui.MARGIN[1],
             )
         }

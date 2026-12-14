@@ -22,6 +22,7 @@ class GameData:
         self.pause: bool = False
         self.quit: bool = False
         self.game_over_screen: None|str = None
+        self.game_over_ball_buster: None|str = None
 
 
 game_data: GameData = GameData()

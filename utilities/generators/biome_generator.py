@@ -11,6 +11,7 @@ from objects import (
 
 
 from data_containers import objects as obj_container
+from data_containers.objects import Filter as ObjectFilter
 
 
 class BiomeGenerator:
@@ -24,6 +25,7 @@ class BiomeGenerator:
         CLOUD_RATE: Determines how frequently clouds are placed.
         NPC_RATE: Determines how frequently NPCs are placed depending on their type.
         NPC_INTERVAL: Determines how frequently NPCs are placed.
+        NPC_LIMIT: How many NPCs of specific type may exist on screen.
         NPC: set of NPCs to be randomly picked from.
         OBSTACLE_RATE: Determines how frequently obstacles are placed depending on their type.
         OBSTACLE_INTERVAL: Determines how frequently NPCs are placed.
@@ -59,6 +61,7 @@ class BiomeGenerator:
 
     NPC_RATE: dict[type[Object], int] = {}
     NPC_INTERVAL: dict[type[Object], tuple[int ,int]] = {}
+    NPC_LIMIT: dict[type[Object], int] = {}
     NPC: tuple[type[Object], ... ] = ()
 
     OBSTACLE_RATE: dict[Obstacle.Type, int] = {}
@@ -199,7 +202,25 @@ class BiomeGenerator:
         else:
             create = False
 
-        if create:
+        if npc_class in self.NPC_LIMIT:
+            found_npc = obj_container.find(
+                ObjectFilter(
+                    obj_type=npc_class,
+                    return_type=set,
+                    limit=self.NPC_LIMIT[npc_class]
+                )
+            )
+
+            if found_npc is None:
+                limit_ok = True
+            elif isinstance(found_npc, set):
+                limit_ok = len(found_npc) < self.NPC_LIMIT[npc_class]
+            else:
+                limit_ok = False
+        else:
+            limit_ok = True
+
+        if create and limit_ok:
             new_npc = npc_class(pos=(
                 self.camera.right + 1,
                 Pterodactyl.MAX_ALTITUDE if npc_class is Pterodactyl else self.ground.touch_level - npc_class.SIZE[1],
