@@ -7,14 +7,40 @@ Tools for reading input:
 from typing import Any
 import pygame.key
 import pygame.time
+from pygame.joystick import JoystickType
 from pygame.event import Event
 
 
 ACTIONS: tuple[str, ...] = ("up", "down", "left", "right", "confirm", "back", "pause", "jump", "poop")
 """List of action names to address to when checking bindings."""
 
+class JoystickBinding:
+    def __init__(
+            self,
+            guid: str,
+            action: str,
+            dpad: int|None,
+            axis_x: int|None,
+            dead_zone_x: float|None,
+            axis_y: int|None,
+            dead_zone_y: int|None,
+    ) -> None:
+        self.guid: str = guid
+        self.action: str = action
+        self.dpad: int | None = dpad
+        self.axis_x: int | None = axis_x
+        self.dead_zone_x: float | None = dead_zone_x
+        self.axis_y: int | None = axis_y
+        self.dead_zone_y: int | None = dead_zone_y
+
+_joystick_enabled: bool = False
+_joystick_rumble: bool = False
+_joysticks: dict[str, JoystickType] = {}
+
 _bindings: dict[str, int] = {}
 """Bindings for actions: action name -> key code."""
+
+_joystick_bindings: dict[str, JoystickBinding] = {}
 
 _events: list[Event] = []
 """list of polled pygame events."""

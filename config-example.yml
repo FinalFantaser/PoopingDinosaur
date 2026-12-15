@@ -23,3 +23,21 @@ input:
     pause: escape
     jump: up
     poop: space
+
+    joysticks:
+      - guid:
+        dpad: 0
+        axis_x: 0
+        dead_zone_x: 0
+        axis_y: 1
+        dead_zone_y: 0
+        rumble: true
+        up:
+        down:
+        left:
+        right:
+        confirm: 1
+        back: 2
+        pause: 3
+        jump: 4
+        poop: 5
