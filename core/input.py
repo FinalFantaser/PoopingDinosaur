@@ -14,39 +14,77 @@ from pygame.event import Event
 ACTIONS: tuple[str, ...] = ("up", "down", "left", "right", "confirm", "back", "pause", "jump", "poop")
 """List of action names to address to when checking bindings."""
 
+
 class JoystickBinding:
+    """
+    Action binding for a joystick control element (dpad, sticks, triggers, buttons).
+
+    Attributes:
+        guid (str): Joystick's GUID.
+        action (str): Name of the action from `ACTIONS`.
+        dpad (int|None): Index of a dpad. ``None`` if not used.
+        axis_x (int|None): Index of an X axis. ``None`` if not used.
+        dead_zone_x (float): Dead zone for the X axis. ``None`` if not required.
+        axis_y (int|None): Index of a Y axis. ``None`` if not used.
+        dead_zone_y (float): Dead zone for the Y axis. ``None`` if not required.
+    """
+
     def __init__(
             self,
             guid: str,
             action: str,
             dpad: int|None,
             axis_x: int|None,
-            dead_zone_x: float|None,
+            dead_zone_x: float,
             axis_y: int|None,
-            dead_zone_y: int|None,
+            dead_zone_y: float,
     ) -> None:
         self.guid: str = guid
         self.action: str = action
         self.dpad: int | None = dpad
         self.axis_x: int | None = axis_x
-        self.dead_zone_x: float | None = dead_zone_x
+        self.dead_zone_x: float = dead_zone_x
         self.axis_y: int | None = axis_y
-        self.dead_zone_y: int | None = dead_zone_y
+        self.dead_zone_y: float = dead_zone_y
 
-_joystick_enabled: bool = False
-_joystick_rumble: bool = False
+
+_joystick_last_used: str|None = None
+"""GUID of the last used joystick. ``None`` if keyboard was used"""
+
+_joystick_rumble: dict[str, bool] = {}
+"""Rumble settings for connected joysticks per their GUID"""
+
 _joysticks: dict[str, JoystickType] = {}
+"""Currently active joysticks"""
 
 _bindings: dict[str, int] = {}
 """Bindings for actions: action name -> key code."""
 
+_joystick_bindings_config: dict[str, JoystickBinding] = {}
+"""Cached joystick bindings read from config.yml. All data saved into config.yaml will be taken from here"""
+
 _joystick_bindings: dict[str, JoystickBinding] = {}
+"""Joystick bindings currently used by the game"""
 
 _events: list[Event] = []
 """list of polled pygame events."""
 
 _events_keys: dict[str, list[Event]] = {}
-"""polled pygame events filtered by type KEYDOWN or KEYUP (to avoid repeated filtering)."""
+"""polled pygame events filtered by type ``KEYDOWN`` or ``KEYUP`` (to avoid repeated filtering)."""
+
+_events_joysticks: dict[str, list[Event]] = {}
+"""
+polled pygame events filtered by type to avoid repeated filtering:
+
+- ``JOYAXISMOTION``
+- ``JOYBALLMOTION``
+- ``JOYBUTTONDOWN``
+- ``JOYBUTTONUP``
+- ``JOYDEVICEADDED``
+- ``JOYDEVICEREMOVED``
+- ``JOYHATMOTION``
+"""
+
 
 _pressed_keys: dict[int, bool] = {}
 """List if keys pressed last time the events were polled."""
@@ -61,11 +99,37 @@ def init(config_data: dict[str, Any]) -> None:
     :param config_data: Data from the "input" section of the config file.
     """
     global _bindings, _last_pressed_at
+    global _joystick_last_used, _joystick_rumble, _joysticks, _joystick_bindings, _joystick_bindings_config, _events_joysticks
+
     _bindings = {
         action: pygame.key.key_code(key) for action, key in config_data.items()
     }
 
     _last_pressed_at = pygame.time.get_ticks()
+
+    # Caching joystick data from config (not using yet)
+    if "joysticks" in config_data:
+        for joy_data in config_data["joysticks"]:
+            guid: str = joy_data["guid"]
+            dpad: int|None = joy_data["dpad"]
+            axis_x: int|None = joy_data["axis_x"]
+            dead_zone_x: float|None = joy_data["dead_zone_x"]
+            axis_y: int|None = joy_data["axis_y"]
+            dead_zone_y: float|None = joy_data["dead_zone_y"]
+            rumble: bool = joy_data["rumble"]
+            up: int|None = joy_data["up"]
+            down: int|None = joy_data["down"]
+            left: int|None = joy_data["left"]
+            right: int|None = joy_data["right"]
+            confirm: int|None = joy_data["confirm"]
+            back: int|None = joy_data["back"]
+            pause: int|None = joy_data["pause"]
+            jump: int|None = joy_data["jump"]
+            poop: int|None = joy_data["poop"]
+
+            
+
+    pygame.joystick.init()
 
 
 def update() -> None:
