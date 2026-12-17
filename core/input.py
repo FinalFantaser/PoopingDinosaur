@@ -15,6 +15,18 @@ ACTIONS: tuple[str, ...] = ("up", "down", "left", "right", "confirm", "back", "p
 """List of action names to address to when checking bindings."""
 
 
+class JoystickButtonBinding:
+    """
+    Binding for ACTION -> joystick button
+
+    Attributes:
+        action (str): Name of the action from `ACTIONS`.
+        button (int): Joystick button index.
+    """
+    def __init__(self, action: str, button: int) -> None:
+        self.action: str = action
+        self.button: int = button
+
 class JoystickBinding:
     """
     Action binding for a joystick control element (dpad, sticks, triggers, buttons).
