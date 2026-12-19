@@ -121,6 +121,9 @@ _bindings: dict[str, int] = {}
 _joystick_guid_cache: dict[str, int] = {}
 """GUIDs and current system IDs of the currently connected joysticks"""
 
+_joystick_id_cache: dict[int, str] = {}
+"""Same as `_joystick_guid_cache` but reversed (instance ID -> GUID)"""
+
 _joystick_bindings_config_cache: dict[str, JoystickBinding] = {}
 """Cached joystick bindings read from config.yml. All data saved into config.yaml will be taken from here"""
 
@@ -133,7 +136,7 @@ _events: list[Event] = []
 _events_keys: dict[str, list[Event]] = {}
 """polled pygame events filtered by type ``KEYDOWN`` or ``KEYUP`` (to avoid repeated filtering)."""
 
-_events_joysticks: dict[str, list[Event]] = {}
+_events_joysticks: list[Event] = []
 """
 polled pygame events filtered by type to avoid repeated filtering:
 
@@ -163,7 +166,7 @@ def init(config_data: dict[str, Any]) -> None:
     global _joystick_last_used, _joystick_rumble, _joysticks, _joystick_bindings, _joystick_bindings_config_cache, _events_joysticks
 
     _bindings = {
-        action: pygame.key.key_code(key) for action, key in config_data.items()
+        action: pygame.key.key_code(key) for action, key in config_data.items() if action in ACTIONS
     }
 
     _last_pressed_at = pygame.time.get_ticks()
@@ -209,12 +212,18 @@ def init(config_data: dict[str, Any]) -> None:
             _joystick_bindings[jb_guid] = jb.connect(joystick)
 
 def refresh_joystick_guid_cache() -> dict[str, int]:
-    global _joystick_guid_cache
-    _joystick_guid_cache = {}
+    global _joystick_guid_cache, _joystick_id_cache
+    _joystick_guid_cache.clear()
+    _joystick_id_cache.clear()
 
     for joy_index in range(pygame.joystick.get_count()):
         joystick = Joystick(joy_index)
-        _joystick_guid_cache[joystick.get_guid()] = joystick.get_id()
+
+        guid = joystick.get_guid()
+        instance_id = joystick.get_id()
+
+        _joystick_guid_cache[guid] = instance_id
+        _joystick_id_cache[instance_id] = guid
 
         if joystick.get_guid() not in _joystick_bindings:
             joystick.quit()
@@ -223,7 +232,7 @@ def refresh_joystick_guid_cache() -> dict[str, int]:
 
 def update() -> None:
     """Poll events, refresh key states."""
-    global _pressed_keys, _events_keys
+    global _pressed_keys, _events_keys, _events_joysticks
 
     _events.clear()
     _events.extend(pygame.event.get())
@@ -231,12 +240,15 @@ def update() -> None:
         "up": [],
         "down": [],
     }
+    _events_joysticks.clear()
 
     for event in _events:
         if event.type == pygame.KEYDOWN:
             _events_keys["down"].append(event)
         elif event.type == pygame.KEYUP:
             _events_keys["up"].append(event)
+        elif pygame.JOYAXISMOTION <= event.type <= pygame.JOYDEVICEREMOVED:
+            _events_joysticks.append(event)
 
     _pressed_keys = pygame.key.get_pressed()
 
@@ -246,11 +258,20 @@ def events() -> list[Event]:
     Get all polled events.
 
     **NOTE**: the function returns **copies** of the events, not references.
-
-    :raises KeyError: if 'action' is not in ACTIONS.
+.
     :return: list of events polled last time.
     """
     return _events.copy()
+
+def events_joysticks() -> list[Event]:
+    """
+        Get all polled events related to joysticks.
+
+        **NOTE**: the function returns **copies** of the events, not references.
+
+        :return: list of events polled last time.
+        """
+    return _events_joysticks.copy()
 
 def pressed(action: str) -> bool:
     """
@@ -265,11 +286,33 @@ def pressed(action: str) -> bool:
     :return: ``True`` if the key was just pressed.
     """
 
-    binding: int = _bindings[action]
-    return next(
+    # Keyboard
+    binding = _bindings[action]
+    key_pressed = next(
         (True for event in _events_keys['down'] if event.key == binding),
         False
     )
+
+    # Joystick
+    global _joystick_last_used
+
+    joy_pressed = False
+    for event in _events_joysticks:
+        if event.type == pygame.JOYDEVICEADDED or event.type == pygame.JOYDEVICEREMOVED:
+            continue
+
+        j_binding = _joystick_bindings[
+            _joystick_id_cache[event.instance_id]
+        ]
+
+        if event.type == pygame.JOYBUTTONDOWN:
+            button = getattr(j_binding, action, None)
+            if button == event.button:
+                joy_pressed = True
+                _joystick_last_used = j_binding.guid
+
+
+    return key_pressed or joy_pressed
 
 def released(action: str) -> bool:
     """

@@ -290,7 +290,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
                 obj.vel_x_modifier = min(obj.vel_x_modifier + accel_x, obj.VEL_X_MODIFIER_DEFAULT)
 
 
-        if core.input.pressed("up") and obj.rect.bottom >= ground.touch_level:
+        if core.input.pressed("jump") and obj.rect.bottom >= ground.touch_level:
             obj.vel_y = obj.jump_impulse
 
         if (
