@@ -16,7 +16,7 @@ class JoystickBinding:
     Action binding for a joystick control element (dpad, sticks, triggers, buttons).
 
     Attributes:
-        MAX_AXIS_VALUE: a value for axis value to trigger an action.
+        DPAD_EMPTY: cached idle d-pad value to avoid instantiating tuples every time
         sys_id: current joystick index in the system.
         joystick: actual pygame joystick data.
         guid: Joystick's GUID.
@@ -44,7 +44,8 @@ class JoystickBinding:
         axis_left: Value of X axis to trigger the ``left`` action.
         axis_right: Value of X axis to trigger the ``right`` action.
     """
-    MAX_AXIS_VALUE: float = 1
+
+    DPAD_EMPTY: tuple[float, float] = (0.0, 0.0)
 
     def __init__(
             self,
@@ -104,12 +105,12 @@ class JoystickBinding:
         self.axis_right: tuple[int, float]|None = None
 
         if self.axis_y is not None:
-            self.axis_up: tuple[int, float]|None = self.axis_y, -self.MAX_AXIS_VALUE
-            self.axis_down: tuple[int, float]|None = self.axis_y, self.MAX_AXIS_VALUE
+            self.axis_up: tuple[int, float]|None = self.axis_y, -self.dead_zone_y
+            self.axis_down: tuple[int, float]|None = self.axis_y, self.dead_zone_y
 
         if self.axis_x is not None:
-            self.axis_left: tuple[int, float]|None = self.axis_x, -self.MAX_AXIS_VALUE
-            self.axis_right: tuple[int, float]|None = self.axis_x, self.MAX_AXIS_VALUE
+            self.axis_left: tuple[int, float]|None = self.axis_x, -self.dead_zone_x
+            self.axis_right: tuple[int, float]|None = self.axis_x, self.dead_zone_x
 
     def connect(self, joystick: JoystickType) -> Self:
         """
@@ -281,9 +282,24 @@ def update() -> None:
         elif event.type == pygame.KEYUP:
             _events_keys["up"].append(event)
         elif pygame.JOYAXISMOTION <= event.type <= pygame.JOYDEVICEREMOVED:
-            _events_joysticks.append(event)
-            if pygame.JOYAXISMOTION <= event.type <= pygame.JOYBUTTONUP:
-                _joystick_last_used = _joystick_id_cache[event.instance_id]
+            guid = _joystick_id_cache[event.instance_id] if hasattr(event, "instance_id") else event.guid
+            add = event.type <= pygame.JOYBUTTONUP
+
+            # Check that axis motions fit the restrictions
+            if event.type == pygame.JOYAXISMOTION:
+                if event.type == pygame.JOYAXISMOTION:
+                    j_bind = _joystick_bindings[guid]
+
+                    if event.axis == j_bind.axis_x:
+                        if -j_bind.dead_zone_x > event.value > j_bind.dead_zone_x:
+                            add = False
+                    elif event.axis == j_bind.axis_y:
+                        if -j_bind.dead_zone_y <= event.value <= j_bind.dead_zone_y:
+                            add = False
+
+            if add:
+                _events_joysticks.append(event)
+                _joystick_last_used = guid
 
     if len(_events_joysticks):
         _joystick_last_used = None
@@ -360,9 +376,14 @@ def pressed(action: str) -> bool:
             axis_binding: tuple[int, float]|None = getattr(j_binding, f"axis_{action}", None)
             if axis_binding is not None:
                 axis_index, axis_value = axis_binding
-                joy_pressed = joy_pressed or (axis_index == event.axis and axis_value == axis_value)
+
+                if axis_index == event.axis:
+                    axis_triggered = event.value >= axis_value if axis_value > 0 else event.value <= axis_value
+
+                    joy_pressed = joy_pressed or axis_triggered
 
     return key_pressed or joy_pressed
+
 
 def released(action: str) -> bool:
     """
@@ -378,10 +399,47 @@ def released(action: str) -> bool:
     """
 
     binding: int = _bindings[action]
-    return next(
+    key_released = next(
         (True for event in _events_keys['up'] if event.key == binding),
         False
     )
+
+    # Joystick
+    joy_released = False
+
+    for event in _events_joysticks:
+        if event.type >= pygame.JOYDEVICEADDED:
+            continue
+
+        j_binding = _joystick_bindings[
+            _joystick_id_cache[event.instance_id]
+        ]
+
+        # Button
+        if event.type == pygame.JOYBUTTONUP:
+            button = getattr(j_binding, action, None)
+            if button == event.button:
+                joy_released = True
+
+        # D-Pad
+        if event.type == pygame.JOYHATMOTION:
+            dpad_binding: tuple[int, tuple[int, int]] = getattr(j_binding, f"dpad_{action}", None)
+            if dpad_binding is not None:
+                dpad_index, dpad_value = dpad_binding
+                joy_released = joy_released or (event.hat == dpad_index and event.value == JoystickBinding.DPAD_EMPTY)
+
+        # Axis
+        if event.type == pygame.JOYAXISMOTION:
+            axis_binding: tuple[int, float]|None = getattr(j_binding, f"axis_{action}", None)
+            if axis_binding is not None:
+                axis_index, axis_value = axis_binding
+
+                if axis_index == event.axis:
+                    axis_triggered = event.value < axis_value if axis_value > 0 else event.value > axis_value
+
+                    joy_released = joy_released or axis_triggered
+
+    return key_released or joy_released
 
 def held(action: str) -> bool:
     """
@@ -415,13 +473,12 @@ def held(action: str) -> bool:
 
         # Axis
         axis_binding: tuple[int, float]|None = getattr(j_binding, f"axis_{action}", None)
-
-        print(f"axis_{action}: {axis_binding}")
-
         if axis_binding is not None:
             axis_index, axis_value = axis_binding
-            joy_pressed = joy_pressed or j_binding.joystick.get_axis(axis_index) == axis_value
-            print(f"{j_binding.joystick.get_axis(axis_index)}/{axis_value}")
+            curr_value = j_binding.joystick.get_axis(axis_index)
+            axis_triggered = curr_value >= axis_value if axis_value > 0 else curr_value <= axis_value
+
+            joy_pressed = joy_pressed or axis_triggered
 
     pressed = key_pressed or joy_pressed
 
