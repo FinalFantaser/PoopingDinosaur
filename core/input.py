@@ -146,9 +146,6 @@ ACTIONS: tuple[str, ...] = ("up", "down", "left", "right", "confirm", "back", "p
 _joystick_last_used: str|None = None
 """GUID of the last used joystick. ``None`` if keyboard was used"""
 
-_joysticks: dict[str, JoystickType] = {}
-"""Currently active joysticks"""
-
 _bindings: dict[str, int] = {}
 """Bindings for actions: action name -> key code."""
 
@@ -196,8 +193,8 @@ def init(config_data: dict[str, Any]) -> None:
     Prepare the module for work.
     :param config_data: Data from the "input" section of the config file.
     """
-    global _bindings, _last_pressed_at
-    global _joystick_last_used, _joystick_rumble, _joysticks, _joystick_bindings, _joystick_bindings_config_cache, _events_joysticks
+    global _bindings, _last_pressed_at_joysticks
+    global _joystick_last_used, _joystick_bindings, _joystick_bindings_config_cache, _events_joysticks
 
     _bindings = {
         action: pygame.key.key_code(key) for action, key in config_data.items() if action in ACTIONS
@@ -496,3 +493,24 @@ def last_pressed_at() -> int:
     :return: Time (ticks) when a last action had been triggered.
     """
     return _last_pressed_at
+
+
+def joystick_last_used() -> str|None:
+    return _joystick_last_used
+
+
+def joystick_bindings_config_cache() -> dict[str, JoystickBinding]:
+    return _joystick_bindings_config_cache.copy()
+
+
+def joystick_bindings() -> dict[str, JoystickBinding]:
+    return _joystick_bindings.copy()
+
+
+def joystick_add(new_binding: JoystickBinding) -> None:
+    _joystick_bindings[new_binding.guid] = new_binding
+
+
+def joystick_remove(binding: JoystickBinding) -> None:
+    if binding.guid in _joystick_bindings:
+        _joystick_bindings.pop(binding.guid)

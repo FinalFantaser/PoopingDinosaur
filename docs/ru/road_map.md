@@ -286,11 +286,11 @@
 - [x] Проработать структуру записи в config.yml
 - [x] Словарь с джойстиками pygame в core.input
 - [x] Класс JoystickBinding 
-- [ ] Инициализация системы джойстиков и флаги в core.input для быстрых проверок
+- [x] Инициализация системы джойстиков и флаги в core.input для быстрых проверок
 - [ ] Обработка подключения/отсоединения джойстиков прямо посреди игры
 - [ ] Fallback при проблеме с чтением настроек джойстика
-- [ ] Словарь _joystick_bindings из JoystickBinding по аналогии с _bindings
-- [ ] Проверка _joystick_bindings в функциях core.input
+- [x] Словарь _joystick_bindings из JoystickBinding по аналогии с _bindings
+- [x] Проверка _joystick_bindings в функциях core.input
 - [ ] Иконки/названия для кнопок джойстика
 
 ## 6. Меню настроек
