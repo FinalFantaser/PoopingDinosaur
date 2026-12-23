@@ -119,7 +119,7 @@ class JoystickBinding:
         :return: Copy of current instance with a pygame joystick applied.
         """
         return JoystickBinding(
-            sys_id=joystick.get_id(),
+            sys_id=joystick.get_instance_id(),
             joystick=joystick,
             guid=self.guid,
             dpad=self.dpad,
@@ -251,7 +251,7 @@ def refresh_joystick_guid_cache() -> dict[str, int]:
         joystick = Joystick(joy_index)
 
         guid = joystick.get_guid()
-        instance_id = joystick.get_id()
+        instance_id = joystick.get_instance_id()
 
         _joystick_guid_cache[guid] = instance_id
         _joystick_id_cache[instance_id] = guid
@@ -279,28 +279,28 @@ def update() -> None:
         elif event.type == pygame.KEYUP:
             _events_keys["up"].append(event)
         elif pygame.JOYAXISMOTION <= event.type <= pygame.JOYDEVICEREMOVED:
-            guid = _joystick_id_cache[event.instance_id] if hasattr(event, "instance_id") else event.guid
-            add = event.type <= pygame.JOYBUTTONUP
+            _events_joysticks.append(event)
 
-            # Check that axis motions fit the restrictions
-            if event.type == pygame.JOYAXISMOTION:
-                if event.type == pygame.JOYAXISMOTION:
-                    j_bind = _joystick_bindings[guid]
+            guid = _joystick_id_cache[event.dict["instance_id"]] if "instance_id" in event.dict else event.dict["guid"]
 
-                    if event.axis == j_bind.axis_x:
-                        if -j_bind.dead_zone_x > event.value > j_bind.dead_zone_x:
-                            add = False
-                    elif event.axis == j_bind.axis_y:
-                        if -j_bind.dead_zone_y <= event.value <= j_bind.dead_zone_y:
-                            add = False
+            if event.type == pygame.JOYDEVICEADDED:
+                refresh_joystick_guid_cache()
+                if guid in _joystick_bindings_config_cache and guid not in _joystick_bindings:
+                    joystick_add(
+                        _joystick_bindings[event.guid].connect(Joystick(event.dict["device_index"]))
+                    )
+            elif event.type == pygame.JOYDEVICEREMOVED:
+                if guid in _joystick_bindings:
+                    joystick_remove(
+                        _joystick_bindings[guid]
+                    )
 
-            if add:
-                _events_joysticks.append(event)
-                _joystick_last_used = guid
+                refresh_joystick_guid_cache()
+
+            _joystick_last_used = guid
 
     if len(_events_joysticks):
         _joystick_last_used = None
-
 
     _pressed_keys = pygame.key.get_pressed()
 
@@ -514,3 +514,9 @@ def joystick_add(new_binding: JoystickBinding) -> None:
 def joystick_remove(binding: JoystickBinding) -> None:
     if binding.guid in _joystick_bindings:
         _joystick_bindings.pop(binding.guid)
+
+def joysticks_ids() -> dict[int, str]:
+    return _joystick_id_cache.copy()
+
+def joysticks_guids() -> dict[str, int]:
+    return _joystick_guid_cache.copy()

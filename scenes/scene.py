@@ -1,7 +1,6 @@
 import pygame
 from pygame.time import Clock
 import pygame.event
-from core.gui import COLOR_BG
 from core import video
 import core.input
 
