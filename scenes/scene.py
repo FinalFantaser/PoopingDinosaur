@@ -45,11 +45,9 @@ class Scene:
 
     def read_input(self) -> None:
         pass
-    
 
     def draw(self) -> None:
         pass
-
 
     def draw_gui(self) -> None:
         pass

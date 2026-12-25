@@ -207,28 +207,32 @@ def init(config_data: dict[str, Any]) -> None:
     # Caching joystick data from config (not using yet)
     if "joysticks" in config_data:
         for joy_data in config_data["joysticks"]:
-            guid = str(joy_data["guid"])
+            try:
+                guid = str(joy_data["guid"])
 
-            _joystick_bindings_config_cache[guid] = JoystickBinding(
-                sys_id=None,
-                joystick=None,
-                guid = joy_data["guid"],
-                dpad = joy_data["dpad"],
-                axis_x = joy_data["axis_x"],
-                dead_zone_x = joy_data["dead_zone_x"],
-                axis_y = joy_data["axis_y"],
-                dead_zone_y = joy_data["dead_zone_y"],
-                rumble = joy_data["rumble"],
-                up = joy_data["up"],
-                down = joy_data["down"],
-                left = joy_data["left"],
-                right = joy_data["right"],
-                confirm = joy_data["confirm"],
-                back = joy_data["back"],
-                pause = joy_data["pause"],
-                jump = joy_data["jump"],
-                poop = joy_data["poop"],
-            )
+                _joystick_bindings_config_cache[guid] = JoystickBinding(
+                    sys_id=None,
+                    joystick=None,
+                    guid = joy_data["guid"],
+                    dpad = joy_data["dpad"],
+                    axis_x = joy_data["axis_x"],
+                    dead_zone_x = joy_data["dead_zone_x"],
+                    axis_y = joy_data["axis_y"],
+                    dead_zone_y = joy_data["dead_zone_y"],
+                    rumble = joy_data["rumble"],
+                    up = joy_data["up"],
+                    down = joy_data["down"],
+                    left = joy_data["left"],
+                    right = joy_data["right"],
+                    confirm = joy_data["confirm"],
+                    back = joy_data["back"],
+                    pause = joy_data["pause"],
+                    jump = joy_data["jump"],
+                    poop = joy_data["poop"],
+                )
+            except KeyError as error:
+                # ... Log error ...
+                print(error)
 
     # Caching actual joysticks
     refresh_joystick_guid_cache()
@@ -276,8 +280,12 @@ def update() -> None:
     for event in _events:
         if event.type == pygame.KEYDOWN:
             _events_keys["down"].append(event)
+            _joystick_last_used = None
+
         elif event.type == pygame.KEYUP:
             _events_keys["up"].append(event)
+            _joystick_last_used = None
+
         elif pygame.JOYAXISMOTION <= event.type <= pygame.JOYDEVICEREMOVED:
             _events_joysticks.append(event)
 
@@ -287,7 +295,7 @@ def update() -> None:
                 refresh_joystick_guid_cache()
                 if guid in _joystick_bindings_config_cache and guid not in _joystick_bindings:
                     joystick_add(
-                        _joystick_bindings[event.guid].connect(Joystick(event.dict["device_index"]))
+                        _joystick_bindings_config_cache[event.guid].connect(Joystick(event.dict["device_index"]))
                     )
             elif event.type == pygame.JOYDEVICEREMOVED:
                 if guid in _joystick_bindings:
@@ -298,9 +306,6 @@ def update() -> None:
                 refresh_joystick_guid_cache()
 
             _joystick_last_used = guid
-
-    if len(_events_joysticks):
-        _joystick_last_used = None
 
     _pressed_keys = pygame.key.get_pressed()
 
