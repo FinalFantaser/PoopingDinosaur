@@ -525,3 +525,11 @@ def joysticks_ids() -> dict[int, str]:
 
 def joysticks_guids() -> dict[str, int]:
     return _joystick_guid_cache.copy()
+
+def rumble(low_frequency: float, high_frequency: float, duration: int) -> None:
+    if _joystick_last_used is None:
+        return
+
+    for binding in _joystick_bindings.values():
+        if binding.rumble:
+            binding.joystick.rumble(low_frequency, high_frequency, duration)

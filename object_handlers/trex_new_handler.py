@@ -325,6 +325,8 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             sound_key: str = random.choice(tuple(f"fart_{idx}" for idx in range(1, 3)))
             core.audio.sound_play(sound_key)
 
+            core.input.rumble(0.5, 0.5, 250)
+
     @classmethod
     def touch_dinosaur(cls, trex: TRexNew, dinosaur: Dinosaur|Human) -> None:
         # Hurt when falling on a stegosaurus:
