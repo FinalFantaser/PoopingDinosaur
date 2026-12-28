@@ -292,14 +292,21 @@
 - [x] Словарь _joystick_bindings из JoystickBinding по аналогии с _bindings
 - [x] Проверка _joystick_bindings в функциях core.input
 - [ ] Вибрация
-  - [ ] Базовая функция в core.input
-  - [ ] Вспомогательные классы в utilities.rumble:
-    - [ ] Базовый класс RumbleData
-    - [ ] Сбрасывание "мины"
-    - [ ] Получение урона
-    - [ ] Отскок
-    - [ ] Извержение вулкана
-    - [ ] Взрыв
+  - [x] Базовая функция в core.input
+  - [x] Вспомогательные классы в utilities.rumble:
+    - [x] Базовый класс BaseRumble
+    - [x] Сбрасывание "мины"
+    - [x] Получение урона
+    - [x] Отскок
+    - [x] Извержение вулкана
+    - [x] Взрыв
+  - [ ] Добавить классы в обработчики:
+    - [x] Poo в TrexNewHandler
+    - [ ] Damage в TrexNewHandler
+    - [ ] Bounce в TrexNewHandler
+    - [ ] Volcano в VolcanoHandler
+    - [ ] Explosion в ExplosionHandler (только для повреждающего взрыва)
+    - [ ] Отладить силу и длительности вибрации
 - [ ] Иконки/названия для кнопок джойстика
 
 ## 6. Меню настроек

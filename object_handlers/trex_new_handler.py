@@ -1,15 +1,12 @@
 from typing import Callable
 import random
-from math import floor
-
-from pygame.surface import Surface
 from pygame.time import get_ticks
-from pygame.mask import from_surface as mask_from_surface, Mask
-from pygame.sprite import Sprite
+from pygame.mask import Mask
 
 import core.input, core.audio
 from objects import *
 from data_containers import objects as obj_container, game_data
+from utilities import rumble
 from .object_handler import ObjectHandler
 from .dinosaur_handler import DinosaurHandler
 
@@ -325,7 +322,8 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             sound_key: str = random.choice(tuple(f"fart_{idx}" for idx in range(1, 3)))
             core.audio.sound_play(sound_key)
 
-            core.input.rumble(0.5, 0.5, 250)
+            #core.input.rumble(0.5, 0.5, 250)
+            rumble.Poop.play()
 
     @classmethod
     def touch_dinosaur(cls, trex: TRexNew, dinosaur: Dinosaur|Human) -> None:
