@@ -1,5 +1,6 @@
 from pygame.time import get_ticks
 from objects import Tumbleweed
+from utilities import rumble
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
 
@@ -26,6 +27,7 @@ class TumbleweedHandler(ObjectHandler):
                 player.invincibility = player.INVINCIBILITY_DURATION
                 player.vel_x = -player.VEL_X_MIN
                 player.vel_y = player.JUMP_ACCEL
+                rumble.Damage.play()
 
         obj.last_update = get_ticks()
 

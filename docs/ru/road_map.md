@@ -302,7 +302,8 @@
     - [x] Взрыв
   - [ ] Добавить классы в обработчики:
     - [x] Poo в TrexNewHandler
-    - [ ] Damage в TrexNewHandler
+    - [x] Damage в TrexNewHandler
+    - [x] Damage в обработчики, где Т-Рексу наносится урон
     - [ ] Bounce в TrexNewHandler
     - [ ] Volcano в VolcanoHandler
     - [ ] Explosion в ExplosionHandler (только для повреждающего взрыва)

@@ -2,7 +2,7 @@ from pygame.time import get_ticks
 from objects import Camera, TRexNew, Skeleton, Lava, Explosion, Dinosaur, VolcanoActivator
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
-from utilities import BallBusterSelector
+from utilities import BallBusterSelector, rumble
 
 
 class LavaHandler(ObjectHandler):
@@ -45,6 +45,8 @@ class LavaHandler(ObjectHandler):
                 other_obj.health -= 1
                 other_obj.invincibility = other_obj.INVINCIBILITY_DURATION
                 other_obj.vel_y = other_obj.JUMP_ACCEL * 0.75
+
+                rumble.Damage.play()
 
                 if other_obj.health <= 0:
                     BallBusterSelector.by_object(obj)

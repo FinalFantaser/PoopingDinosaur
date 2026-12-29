@@ -1,9 +1,9 @@
 from pygame.time import get_ticks
-from objects import Object, Ground, Obstacle, Poo, Skeleton, Dinosaur, TRexNew, Allosaurus, FlattenedObject
+from objects import Object, Obstacle, Poo, Skeleton, Dinosaur, TRexNew, Allosaurus
+from utilities import rumble
 from .object_handler import ObjectHandler
 from .dinosaur_handler import DinosaurHandler
 from data_containers import objects as obj_container, game_data
-
 
 class AllosaurusHandler(ObjectHandler, DinosaurHandler):
     REACTION_OBJECTS_SEE: dict[type[Object], str] = {
@@ -80,6 +80,8 @@ class AllosaurusHandler(ObjectHandler, DinosaurHandler):
 
                 trex.vel_x = trex.VEL_X_MIN * 0.5 * allosaurus.direction.value[0]
                 trex.vel_y = trex.jump_impulse * 0.8
+
+                rumble.Damage.play()
             else:
                 cls.mark_as_not_touching(allosaurus, trex)
 

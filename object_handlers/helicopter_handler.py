@@ -1,8 +1,9 @@
 from pygame.mask import Mask
 from pygame.time import get_ticks
 from objects import Helicopter, TRexNew, Skyscraper, Explosion, Bomb
-from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
+from utilities import rumble
+from .object_handler import ObjectHandler
 
 
 class HelicopterHandler(ObjectHandler):
@@ -101,6 +102,7 @@ class HelicopterHandler(ObjectHandler):
                     other_object.vel_x = -other_object.VEL_X_MIN
                     other_object.vel_y = other_object.JUMP_ACCEL
                     other_object.invincibility = other_object.INVINCIBILITY_DURATION
+                    rumble.Damage.play()
 
                     explosion = Explosion().instead_of(helicopter)
                     obj_container.queue_delete(helicopter)

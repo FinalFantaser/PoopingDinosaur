@@ -1,6 +1,7 @@
 from pygame.time import get_ticks
 from objects import Rect, Layer, Direction, Object, Ground, Camera, Dinosaur, TRexNew, Explosion, FlattenedObject, FallingStalactite
 from data_containers import objects as obj_container, game_data
+from utilities import rumble
 from .object_handler import ObjectHandler
 
 
@@ -54,6 +55,7 @@ class FallingStalactiteHandler(ObjectHandler):
                         # If it's T-Rex, bounce him back (or forth)
                         if isinstance(other_obj, TRexNew):
                             other_obj.health -= 1
+                            rumble.Damage.play()
 
                             dir_modifier = 1 if stalactite.rect.center_x > other_obj.hitbox.center_x else -1
 

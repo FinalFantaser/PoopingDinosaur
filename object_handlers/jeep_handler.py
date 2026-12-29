@@ -2,8 +2,9 @@ from random import randint
 from pygame.time import get_ticks
 from pygame.mask import Mask
 from objects import Direction, Jeep, Bullet, Explosion, Human, TRexNew, Skyscraper, Dinosaur, FlattenedObject
-from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
+from utilities import rumble
+from .object_handler import ObjectHandler
 
 
 class JeepHandler(ObjectHandler):
@@ -39,6 +40,7 @@ class JeepHandler(ObjectHandler):
                     other_obj.invincibility = other_obj.INVINCIBILITY_DURATION
                     other_obj.vel_x = -other_obj.VEL_X_MIN
                     other_obj.vel_y = other_obj.JUMP_ACCEL/2
+                    rumble.Damage.play()
 
                     explosion = Explosion().instead_of(obj)
                     obj_container.queue_delete(obj)

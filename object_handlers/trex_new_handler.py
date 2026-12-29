@@ -322,7 +322,6 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
             sound_key: str = random.choice(tuple(f"fart_{idx}" for idx in range(1, 3)))
             core.audio.sound_play(sound_key)
 
-            #core.input.rumble(0.5, 0.5, 250)
             rumble.Poop.play()
 
     @classmethod
@@ -331,6 +330,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         if isinstance(dinosaur, Stegosaurus) and trex.vel_y > 0 and trex.hitbox.bottom <= obj_container.get_ground().touch_level:
             trex.health -= 1
             trex.invincibility = trex.INVINCIBILITY_DURATION
+            rumble.Damage.play()
 
         # If a dinosaur is smol, Super Mario Brothers the sucker
         if dinosaur.weight < game_data.HEAVY_DINOSAUR_WEIGHT:
@@ -360,6 +360,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         # Hurt
         dinosaur.health -= 1
         dinosaur.invincibility = dinosaur.INVINCIBILITY_DURATION
+        rumble.Damage.play()
 
         # If jumping on the cactus, boost
         cls.bounce(
@@ -378,6 +379,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         # Hurt
         dinosaur.health -= 1
         dinosaur.invincibility = dinosaur.INVINCIBILITY_DURATION
+        rumble.Damage.play()
 
         # Jump in pain
         if dinosaur.vel_y >= 0:
@@ -459,6 +461,7 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
 
         dinosaur.health -= 1
         dinosaur.invincibility = dinosaur.INVINCIBILITY_DURATION
+        rumble.Damage.play()
 
         cls.bounce(
             dinosaur,

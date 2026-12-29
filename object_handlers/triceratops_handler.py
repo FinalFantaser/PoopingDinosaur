@@ -1,10 +1,11 @@
 from pygame.time import get_ticks
 
 from objects import Object, Obstacle, Dinosaur, Skeleton, TRexNew, Triceratops, Explosion
+from data_containers import objects as obj_container, game_data
+from utilities import rumble
 
 from .object_handler import ObjectHandler
 from .dinosaur_handler import DinosaurHandler
-from data_containers import objects as obj_container, game_data
 
 
 class TriceratopsHandler(ObjectHandler, DinosaurHandler):
@@ -86,6 +87,7 @@ class TriceratopsHandler(ObjectHandler, DinosaurHandler):
 
             if isinstance(other_dino, TRexNew):
                 other_dino.invincibility = other_dino.INVINCIBILITY_DURATION
+                rumble.Damage.play()
                 return
 
             if other_dino.health <= 0:

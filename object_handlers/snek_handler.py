@@ -3,6 +3,7 @@ from objects import Rect, Layer, Direction, Object, Ground, Camera, Obstacle, Ge
 from .object_handler import ObjectHandler
 from .dinosaur_handler import DinosaurHandler
 from data_containers import objects as obj_container, game_data
+from utilities import rumble
 
 
 class SnekHandler(ObjectHandler, DinosaurHandler):
@@ -86,6 +87,7 @@ class SnekHandler(ObjectHandler, DinosaurHandler):
             trex.health -= 1
             trex.invincibility = trex.INVINCIBILITY_DURATION
             cls.bounce_back(trex, snek)
+            rumble.Damage.play()
 
         # Touching the ground and getting apathetic
         if snek.hitbox.bottom >= obj_container.get_ground().touch_level:

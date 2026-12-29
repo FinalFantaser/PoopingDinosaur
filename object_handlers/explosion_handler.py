@@ -14,8 +14,9 @@ from objects import (
 
     Explosion, Jeep,
 )
-from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
+from utilities import rumble
+from .object_handler import ObjectHandler
 
 class ExplosionHandler(ObjectHandler):
     DESTRUCTIBLES: tuple[type[Object], ...] = (
@@ -51,6 +52,7 @@ class ExplosionHandler(ObjectHandler):
                         other_obj.health -= 1
                         other_obj.vel_x = -other_obj.VEL_X_MIN
                         other_obj.vel_y = other_obj.JUMP_ACCEL
+                        rumble.Damage.play()
                 elif isinstance(other_obj, Skyscraper):
                     other_obj.health -= 1
                 elif isinstance(other_obj, LandMine):

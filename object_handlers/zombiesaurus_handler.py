@@ -2,7 +2,7 @@ from pygame.time import get_ticks
 from objects import Rect, Layer, Direction, Object, Ground, Camera, Obstacle, Poo, Explosion, Dinosaur, Snek, TRexNewCave, Zombiesaurus, Zephyrosaurus
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
-from .obstacle_handler import ObjectHandler
+from utilities import rumble
 from .dinosaur_handler import DinosaurHandler
 
 class ZombiesaurusHandler(ObjectHandler, DinosaurHandler):
@@ -63,6 +63,7 @@ class ZombiesaurusHandler(ObjectHandler, DinosaurHandler):
                 if isinstance(prey, TRexNewCave):
                     prey.health -= 1
                     prey.invincibility = TRexNewCave.INVINCIBILITY_DURATION
+                    rumble.Damage.play()
 
                     prey.vel_x = prey.VEL_X_MIN * 0.5 * zombie.direction.value[0]
                     prey.vel_y = prey.jump_impulse * 0.8

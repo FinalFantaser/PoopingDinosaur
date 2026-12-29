@@ -14,6 +14,7 @@ from objects import (
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
 from data_containers.objects import Filter as ObjectFilter
+from utilities import rumble
 
 
 class BulletHandler(ObjectHandler):
@@ -52,6 +53,7 @@ class BulletHandler(ObjectHandler):
                     target.invincibility = target.INVINCIBILITY_DURATION
                     target.vel_y = target.JUMP_ACCEL/2
                     target.vel_x = target.vel_x * obj.direction.value[0]
+                    rumble.Damage.play()
 
             elif isinstance(target, cls.DESTRUCTIBLES):
                 explosion = Explosion().instead_of(target)

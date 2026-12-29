@@ -12,6 +12,7 @@ from objects import (
 )
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
+from utilities import rumble
 
 
 class LightingHandler(ObjectHandler):
@@ -57,6 +58,7 @@ class LightingHandler(ObjectHandler):
                     destructible.invincibility = destructible.INVINCIBILITY_DURATION
                     destructible.vel_x = -destructible.VEL_X_MIN
                     destructible.vel_y = destructible.JUMP_ACCEL
+                    rumble.Damage.play()
             elif isinstance(destructible, LandMine):
                 destructible.triggered_at = curr_ticks
             else:
