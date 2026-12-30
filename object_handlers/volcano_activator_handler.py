@@ -1,8 +1,9 @@
 from pygame.time import get_ticks
-from objects import Rect, Layer, Direction, Object, Ground, Camera, Volcano, VolcanoActivator, Poo, ExplosivePoo, Explosion, Lava
+from objects import Volcano, VolcanoActivator, Poo, ExplosivePoo, Explosion, Lava
 from .object_handler import ObjectHandler
-from data_containers import objects as obj_container, game_data
+from data_containers import objects as obj_container
 from data_containers.objects import Filter as ObjectFilter
+from utilities.rumble import Volcano as VolcanoRumble
 
 class VolcanoActivatorHandler(ObjectHandler):
     @classmethod
@@ -28,6 +29,7 @@ class VolcanoActivatorHandler(ObjectHandler):
                     obj_container.get_ground().touch_level - Lava.HEIGHT,
                 ))
             )
+            VolcanoRumble.play(volcano.ERUPTION_DURATION)
 
         obj.last_update = get_ticks()
 

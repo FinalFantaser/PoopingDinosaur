@@ -515,6 +515,8 @@ class TRexNewHandler(ObjectHandler, DinosaurHandler):
         dinosaur.vel_x = limited_vel * (-1 if opposite_dir else 1)
         dinosaur.vel_y = vel_y
 
+        rumble.Bounce.play()
+
 
     @classmethod
     def bounce_back(

@@ -7,4 +7,4 @@ class Volcano:
 
     @classmethod
     def play(cls, duration: int) -> None:
-        core.input.rumble(cls.LOW_FREQ, cls.HI_FREQ, cls.duration)
+        core.input.rumble(cls.LOW_FREQ, cls.HI_FREQ, duration)

@@ -1,5 +1,5 @@
 from pygame.time import get_ticks
-from objects import Camera, TRexNew, Skeleton, Lava, Explosion, Dinosaur, VolcanoActivator
+from objects import Camera, TRexNew, Skeleton, Tornado, Lava, Explosion, Dinosaur, VolcanoActivator
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
 from utilities import BallBusterSelector, rumble
@@ -12,6 +12,7 @@ class LavaHandler(ObjectHandler):
             |Explosion
             |Skeleton
             |VolcanoActivator
+            |Tornado
         ],
         ...
     ] = (

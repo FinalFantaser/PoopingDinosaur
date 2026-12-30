@@ -1,5 +1,6 @@
 from pygame.time import get_ticks
 from objects import Volcano, Lava
+from utilities import rumble
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
 
@@ -23,6 +24,8 @@ class VolcanoHandler(ObjectHandler):
                         obj_container.get_ground().touch_level - Lava.HEIGHT,
                     ))
                 )
+
+                rumble.Volcano.play(obj.ERUPTION_DURATION)
 
         obj.last_update = get_ticks()
 

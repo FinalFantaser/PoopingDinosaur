@@ -1,7 +1,8 @@
 from pygame.time import get_ticks
 from objects import Tornado
-from .object_handler import ObjectHandler
 from data_containers import objects as obj_container
+from utilities.rumble import Bounce as BounceRumble
+from .object_handler import ObjectHandler
 
 
 class TornadoHandler(ObjectHandler):
@@ -28,6 +29,7 @@ class TornadoHandler(ObjectHandler):
 
             dinosaur.vel_x = max(dinosaur.VEL_X_MAX * 1.5, dinosaur.vel_y + obj.SUCTION_FORCE_X)
             dinosaur.vel_y = dinosaur.JUMP_ACCEL
+            BounceRumble.play()
 
         obj.last_update = get_ticks()
 

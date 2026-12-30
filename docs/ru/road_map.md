@@ -304,8 +304,8 @@
     - [x] Poo в TrexNewHandler
     - [x] Damage в TrexNewHandler
     - [x] Damage в обработчики, где Т-Рексу наносится урон
-    - [ ] Bounce в TrexNewHandler
-    - [ ] Volcano в VolcanoHandler
+    - [x] Bounce в TrexNewHandler
+    - [x] Volcano в VolcanoHandler
     - [ ] Explosion в ExplosionHandler (только для повреждающего взрыва)
     - [ ] Отладить силу и длительности вибрации
 - [ ] Иконки/названия для кнопок джойстика
