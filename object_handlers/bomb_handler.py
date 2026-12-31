@@ -1,8 +1,9 @@
 from pygame.mask import Mask
 from pygame.time import get_ticks
-from objects import Rect, Layer, Direction, Object, Ground, Camera, Bomb, Explosion, Skyscraper
+from objects import Bomb, Explosion, Skyscraper
+from data_containers import objects as obj_container
+from utilities.rumble import Explosion as ExplosionRumble
 from .object_handler import ObjectHandler
-from data_containers import objects as obj_container, game_data
 
 
 class BombHandler(ObjectHandler):
@@ -48,5 +49,6 @@ class BombHandler(ObjectHandler):
 
         if detonate:
             explosion = Explosion(damage=True).instead_of(bomb)
+            ExplosionRumble.play()
             obj_container.queue_delete(bomb)
             obj_container.queue_add(explosion)

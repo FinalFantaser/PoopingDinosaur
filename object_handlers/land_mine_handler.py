@@ -2,7 +2,7 @@ from pygame.time import get_ticks
 from objects import Rect, Layer, Direction, Object, Ground, Camera, LandMine, Explosion
 from .object_handler import ObjectHandler
 from data_containers import objects as obj_container, game_data
-
+from utilities.rumble import Explosion as ExplosionRumble
 
 class LandMineHandler(ObjectHandler):
     @classmethod
@@ -26,6 +26,8 @@ class LandMineHandler(ObjectHandler):
                     x += Explosion.WIDTH
 
                 obj_container.queue_delete(obj)
+                ExplosionRumble.play()
+
                 return
         else:
             for dinosaur in obj_container.dinosaurs().values():
