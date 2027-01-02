@@ -17,6 +17,7 @@ class MainMenu(Scene):
         self.labels: dict[str, Surface] = {
             key: core.gui.text_render(trans(key)) for key in (
                 "menu_start",
+                "menu_settings",
                 "menu_quit",
             )
         }
@@ -35,7 +36,7 @@ class MainMenu(Scene):
             self.labels_pos[key] = menu_rect.center_x - label.get_width()/2, draw_y
             draw_y += label.get_height() + core.gui.MARGIN[1]
 
-        self.menu_entries: tuple[str, ...] = "menu_start", "menu_quit"
+        self.menu_entries: tuple[str, ...] = "menu_start", "menu_settings", "menu_quit"
         self.selected: int = 0
 
         self.input_interval: int = 125
@@ -74,6 +75,8 @@ class MainMenu(Scene):
                 self.next_scene = None
             elif value == "menu_start":
                 self.next_scene = "SelectGameMode"
+            elif value == "menu_settings":
+                self.next_scene = "SettingsMain"
         elif core.input.pressed("back"):
             self.done = True
             self.next_scene = None

@@ -73,7 +73,8 @@ from .gui import (
     HealthMeter,
     PooMeter,
     Menu,
-    PauseMenu
+    PauseMenu,
+    Label,
 )
 
 # OBJECTS MADE WITH multitool.py

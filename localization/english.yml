@@ -1,10 +1,16 @@
 title: Turd-Rex
 
 menu_start: Start
+menu_settings: Settings
 menu_quit: Quit
+menu_back: Back
 menu_pause: Pause
 menu_resume: Resume
 menu_select_game_mode: Select game mode
+
+menu_settings_video: Video
+menu_settings_audio: Audio
+menu_settings_controls: Controls
 
 gui_score: Score
 

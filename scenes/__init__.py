@@ -10,6 +10,7 @@ from .volcano_activated import VolcanoActivated
 from .meadows import Meadows
 
 from .main_menu import MainMenu
+from .settings_main import SettingsMain
 from .select_game_mode import SelectGameMode
 from .win_screen import WinScreen
 from .game_over_screen import GameOverScreen

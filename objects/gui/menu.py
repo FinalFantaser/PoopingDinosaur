@@ -16,7 +16,7 @@ class Menu(Object):
     def __init__(self, title: str|None, entries: list[str]) -> None:
         labels = entries.copy()
         if title is not None:
-            labels.append(title)
+            labels = [title, *labels]
 
         self.labels: dict[str, Surface] = {
             key: core.gui.text_render(
@@ -25,7 +25,7 @@ class Menu(Object):
         }
 
         self.entries: dict[str, Surface] = {
-            key: self.labels[key] for key in ("menu_resume", "menu_quit")
+            key: self.labels[key] for key in entries
         }
 
         widest_label: Surface = max(
@@ -38,7 +38,7 @@ class Menu(Object):
             sum((
                 *(surf.get_height() for surf in self.labels.values()),
                 core.gui.PADDING[1] * 2,
-                core.gui.PADDING[1] * 2
+                core.gui.PADDING[1] * len(self.labels)
             ))
         )
 
@@ -68,8 +68,8 @@ class Menu(Object):
 
     def draw(self, viewpoint: Rect) -> None:
         # Window
-        for color, width in (core.gui.COLOR_BG, 0), (core.gui.COLOR_TEXT, 1):
-            core.video.draw_rect(rect=self.rect.to_pygame_rect(), color=color, width=width)
+        core.video.draw_rect(rect=self.rect.to_pygame_rect(), color=core.gui.COLOR_BG, width=0)
+        core.video.draw_rect(rect=self.rect.to_pygame_rect(), color=core.gui.COLOR_TEXT, width=1)
 
         # Labels
         for key, label in self.labels.items():
